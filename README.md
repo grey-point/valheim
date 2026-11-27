@@ -1,13 +1,13 @@
 # Valheim mods
 
-Private archive of original mod development. Keep the three projects independent within this repository. No redevelopment or publishing is implied by archiving.
+Private development archive for LoxWagon, Bone Spire and DarkCellars.
 
-| Project | Latest evidenced version | Recovery status |
-| --- | --- | --- |
-| LoxWagon | 0.11.3 | Original release README and update notes recovered; source and release packages missing |
-| BoneSpire | 0.1.9 (observed in runtime log) | 0.1.6 update notes recovered; source and release packages missing |
-| DarkCellars | 0.1.1-alpha | Historical runtime evidence; source and release packages missing |
+| Mod | Latest recovered source and release |
+| --- | --- |
+| LoxWagon | 0.11.3 |
+| Bone Spire | 0.1.9 |
+| DarkCellars | 0.1.1-alpha |
 
-Preserve actual versioned source, assets, build configuration, Thunderstore manifests, and compiled releases as recovered. Put superseded originals in each mod's archive directory. Do not recreate missing files and call them original backups. Distinguish original LoxWagon from third-party LoxCarts; do not import third-party source or redistribute game assemblies without authorization.
+Original source and release archives for all three projects were recovered from the ChatGPT Library and supplied uploads on November 27, 2026. 32 ZIP files passed CRC verification. See [recovery status](RECOVERED-PACKAGES.md) and [checksums](SHA256SUMS.txt). The ZIP payloads have not yet been transferred into this GitHub repository. The checksum paths describe the intended import layout, not present repository files.
 
-Recovery inventory reflects evidence available on 2026-11-27. This is a partial documentation archive, not a buildable repository.
+Each mod has its own folder. Keep original archives byte-identical; distinguish the current source and releases from historical versions. No new compilation, publication or runtime validation was performed during recovery.
