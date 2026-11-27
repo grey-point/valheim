@@ -1,0 +1,5 @@
+77c3720a037b5d34182a46281b95e393b6ebad3ac23266d3c6655110ca5be268  DarkCellars/releases/DarkCellars-0.1.1-alpha.zip
+61d88c91f0f4f537be693a8c73579af9bf8f2158b4c2f1324eb00e4f0c2f4503  LoxWagon/archive/v0.11.1/LoxWagon-0.11.1.zip
+7017f30d313bc4ff2deaf00efb177f916d76c4fd8bf3bbc61c1e2c0949bf7c06  LoxWagon/archive/v0.11.2/LoxWagon-0.11.2.zip
+95d8d7c1f30b19d6bf8a33a18ea17de44d384033c03b20e9a47b18347c2d544c  LoxWagon/archive/v0.11.2/LoxWagon-0.11.2-source.zip
+e32ad6bb96bf6dcc3ae582fa64d7cf9cd02c1ee5b6b66c61c803aeb024614e94  LoxWagon/releases/LoxWagon-0.11.3.zip
