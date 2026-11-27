@@ -1,0 +1,13 @@
+# Local build and IDE outputs (versioned release artifacts belong in releases/)
+**/bin/
+**/obj/
+**/.vs/
+**/.idea/
+*.user
+*.suo
+.env
+.env.*
+*.log
+# Local proprietary game and dependency assemblies
+**/game-assemblies/
+**/local-dependencies/
