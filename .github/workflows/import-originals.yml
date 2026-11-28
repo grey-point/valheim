@@ -1,0 +1,36 @@
+name: Import recovered Valheim originals
+on:
+  push:
+    branches: [recovery/valheim-originals]
+    paths: ['incoming/**']
+permissions:
+  contents: write
+concurrency:
+  group: valheim-originals-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: recovery/valheim-originals
+          fetch-depth: 0
+      - name: Verify and import original packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          target="$(mktemp -d)/main"
+          git worktree add --detach "$target" origin/main
+          python3 scripts/import-originals.py "$target"
+          git -C "$target" config user.name "github-actions[bot]"
+          git -C "$target" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$target" add -f -- LoxWagon BoneSpire DarkCellars README.md RECOVERED-PACKAGES.md
+          if git -C "$target" diff --cached --quiet; then
+            echo "No new verified files ready to import."
+          else
+            git -C "$target" commit -m "Import verified original Valheim mod packages and source"
+            git -C "$target" push origin HEAD:main
+          fi
