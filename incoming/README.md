@@ -1,3 +1,3 @@
-# Original package upload
+# Valheim archive transfer
 
-Upload the provided `valheim-current.part01` through `part04` files here. Historical parts `valheim-history.part01` through `part14` may be uploaded in the same commit or later. The workflow validates payloads and original file checksums before importing to main. Do not upload the enclosing download ZIPs.
+This branch stages 7 current and 28 historical parts for the one-time import.  The importer verifies both groups, all 32 original ZIPs, and the count of extracted files before updating main.  Download individual mod packages from the [public repository](https://github.com/grey-point/valheim#readme).

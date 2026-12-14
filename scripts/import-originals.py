@@ -11,8 +11,8 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = Path(sys.argv[1]).resolve()
 GROUPS = {
-    "current": (4, 67142241, "43223cc2f9ece22f18936ed20194a316465be9925c8c64f8f23242532cad3f9b"),
-    "history": (14, 292232130, "30cbad0c32b505b7d33e3bf50caf7413d79fb394d08821442986f0f611f8b7ae"),
+    "current": (7, 67142241, "43223cc2f9ece22f18936ed20194a316465be9925c8c64f8f23242532cad3f9b"),
+    "history": (28, 292232130, "30cbad0c32b505b7d33e3bf50caf7413d79fb394d08821442986f0f611f8b7ae"),
 }
 EXPECTED = {}
 for line in (ROOT / "SHA256SUMS.txt").read_text().splitlines():
@@ -45,15 +45,14 @@ for group, (count, size, digest) in GROUPS.items():
     parts = [ROOT / "incoming" / f"valheim-{group}.part{i:02d}" for i in range(1, count + 1)]
     missing = [p.name for p in parts if not p.is_file()]
     if missing:
-        print(f"{group}: waiting for {', '.join(missing)}")
-        continue
+        raise ValueError(f"{group}: missing {missing}")
     with tempfile.TemporaryDirectory() as tmp:
         combined = Path(tmp) / "payload.zip"
         h = hashlib.sha256()
         with combined.open("wb") as out:
             for i, p in enumerate(parts):
                 b = p.read_bytes()
-                expected_size = 20 * 1024 * 1024 if i < count - 1 else size - (count - 1) * 20 * 1024 * 1024
+                expected_size = 10 * 1024 * 1024 if i < count - 1 else size - (count - 1) * 10 * 1024 * 1024
                 if len(b) != expected_size:
                     raise ValueError(f"Unexpected part size: {p.name}")
                 h.update(b)
@@ -108,31 +107,22 @@ if current <= present:
         raise ValueError(f"Unexpected extracted source count: {source_count}")
 
 print(f"Verified {len(present)}/32 original archives and {source_count} current source files")
-if present:
-    # Reconcile only the known recovery wording, leaving unrelated edits intact.
-    status = f"Verified {len(present)} of 32 recovered original ZIPs in GitHub."
-    if source_count:
-        status += " All six current packages and 226 extracted source files are present under each mod's source/ and releases/ folders."
-    if len(present) < 32:
-        status += " Remaining historical packages are pending import."
-    marker = "<!-- recovery-import-status -->"
-    block = f"{marker}\n{status}\n{marker}"
-    for name in ["README.md", "RECOVERED-PACKAGES.md"]:
-        p = TARGET / name
-        s = p.read_text()
-        if marker in s:
-            s = re.sub(re.escape(marker) + r".*?" + re.escape(marker), lambda m: block, s, flags=re.S)
-        else:
-            s = s.replace("The ZIP payloads have not yet been transferred into this GitHub repository. The checksum paths describe the intended import layout, not present repository files.", "")
-            s = s.replace("**Binary import remains pending.** This inventory does not represent committed ZIPs.", "")
-            s = s.rstrip() + "\n\n" + block + "\n"
-        p.write_text(s)
-    if source_count:
-        for name in ["LoxWagon/README.md", "BoneSpire/README.md", "DarkCellars/README.md"]:
-            p = TARGET / name
-            s = p.read_text()
-            s = s.replace("ZIP import pending", "Current source and release ZIP import verified")
-            s = s.replace("Source and installer Current source and release ZIP import verified", "Source and installer ZIP import verified")
-            if "[Current source](source/current/)" not in s:
-                s = s.rstrip() + "\n\n[Current source](source/current/) | [Releases](releases/)\n"
-            p.write_text(s)
+
+if present != set(EXPECTED) or source_count != 226:
+    raise ValueError("Refusing an incomplete import")
+
+ORIGINAL_DOCS = {
+    "README.md": "e9aafe579972a6b537fd55d4d34afea9af70cf82e80a4be51c78b42aa1ee1411",
+    "RECOVERED-PACKAGES.md": "261e13a93b3fe16463cb64ab77ccaef06d7024863853a14c8678006b7da108dd",
+    "LoxWagon/README.md": "3a24359aba68e3a25bee92f93418991dcc35e1b0ca8e791d081f73534e4b011c",
+    "BoneSpire/README.md": "1c7ea4521443125e9d179ae9ffec703bf4246fb3ee4ebea27105227536ce6b41",
+    "DarkCellars/README.md": "e10d5907e2004b2727bd4adbbdb1e5a067e1d05dd6e782548ce67f02d39460f5",
+}
+# Apply the reviewed public documentation only after both groups pass.
+for name in ("README.md", "RECOVERED-PACKAGES.md", "LoxWagon/README.md",
+             "BoneSpire/README.md", "DarkCellars/README.md"):
+    dest = TARGET / name
+    new = (ROOT / name).read_bytes()
+    if sha(dest.read_bytes()) not in {sha(new), ORIGINAL_DOCS[name]}:
+        raise ValueError(f"Documentation changed on main: {name}")
+    dest.write_bytes(new)

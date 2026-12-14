@@ -1,3 +1,7 @@
 # DarkCellars
 
-Current recovered source and release: 0.1.1-alpha. The source build record matches the original compiled DLL and reports 29 successful regression checks; Unity scene and in-game compatibility were not tested according to that record. Source and installer ZIP import pending; see the root recovery inventory and checksums.
+[Source and installation](source/current/) · [Release ZIP](releases/DarkCellars-0.1.1-alpha.zip) · [Source ZIP](source/DarkCellars-0.1.1-alpha-source.zip)
+
+Version **0.1.1-alpha** is a client-side lighting mod.  The compiled DLL matches its [build record](source/current/BUILD-INFO.json).  That record reports 29 regression checks and no Unity scene or in-game testing.
+
+See the [test guide](source/current/TESTING.md) for in-game checks.
