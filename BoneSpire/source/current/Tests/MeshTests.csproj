@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><EnableDefaultCompileItems>false</EnableDefaultCompileItems><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup><Compile Include="MeshTests.cs"/><Compile Include="../Source/BakedMeshData.cs"/><Compile Include="../Source/SpireRules.cs"/></ItemGroup>
+</Project>

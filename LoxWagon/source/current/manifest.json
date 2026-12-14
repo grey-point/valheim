@@ -1,0 +1,10 @@
+{
+  "name": "LoxWagon",
+  "version_number": "0.11.3",
+  "website_url": "",
+  "description": "Lox-drawn Cargo and Nomad Wagons. Recovery release restoring 0.11.0 behavior and native inventory access. Public pre-1.0 testing; multiplayer remains unverified and unsupported.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2351",
+    "ValheimModding-Jotunn-2.30.2"
+  ]
+}

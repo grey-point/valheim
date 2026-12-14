@@ -1,0 +1,22 @@
+{
+  "mod": "DarkCellars",
+  "author": "greypoint",
+  "version": "0.1.1-alpha",
+  "plugin_version": "0.1.1",
+  "target_valheim": "1.0.16",
+  "bepinex_reference_version": "5.4.23.5",
+  "compiler": "Roslyn from .NET SDK 8.0.408",
+  "plugin_sha256": "ebee508be780ddc8b2ba095c58ab4b9b1292f72194148a24293b3c2c530460fc",
+  "reference_sha256": {
+    "assembly_valheim.dll": "96cfc004f7f4a6f30d070bef39eafd79c466a137121c4665a2f19fb9c15c6127",
+    "UnityEngine.CoreModule.dll": "fba3821afb6867fe4d471dc50bf04ba21e6982b33ab6b5336b08a5c55119d990",
+    "BepInEx.dll": "36bdb9af2b8f2eda4c911d2a49c2a05a4f643637ad724b876d292a9a5fcd8ae6",
+    "0Harmony.dll": "1a21cc03424fc82c3dd1346905d16494536b9595ae4162228d99fb7c285c1031"
+  },
+  "validation": {
+    "compiled_with_warnings_as_errors": true,
+    "regression_checks_passed": 29,
+    "unity_scene_tested": false,
+    "in_game_compatibility_tested": false
+  }
+}

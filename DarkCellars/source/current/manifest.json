@@ -1,0 +1,9 @@
+{
+  "name": "DarkCellars",
+  "version_number": "0.1.1",
+  "website_url": "",
+  "description": "Darkens genuinely enclosed lower levels without terrain or world-state changes, preserving local fire and lamp lighting.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2351"
+  ]
+}

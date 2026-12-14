@@ -1,0 +1,10 @@
+{
+  "name": "BoneSpire",
+  "version_number": "0.1.9",
+  "website_url": "",
+  "description": "Build growing bone spires, display trophies and Dvergr Lanterns, and protect your settlement from hostile spawns.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2351",
+    "ValheimModding-Jotunn-2.30.2"
+  ]
+}

@@ -1,13 +1,23 @@
 # Valheim mods
 
-Private development archive for LoxWagon, Bone Spire and DarkCellars.
+**Public repository** for three Valheim mods by greypoint.  Each mod includes its source code, assets, and compiled release package.
 
-| Mod | Latest recovered source and release |
-| --- | --- |
-| LoxWagon | 0.11.3 |
-| Bone Spire | 0.1.9 |
-| DarkCellars | 0.1.1-alpha |
+| Mod | What it does | Download | Source and installation |
+| --- | --- | --- | --- |
+| [LoxWagon](LoxWagon/) | Hitch a lox to a cargo wagon or a covered traveling camp. | [0.11.3 ZIP](https://github.com/grey-point/valheim/raw/refs/heads/main/LoxWagon/releases/LoxWagon-0.11.3.zip) | [LoxWagon guide](LoxWagon/source/current/) |
+| [Bone Spire](BoneSpire/) | Fill spires with Bone Fragments to expand the area protected from hostile spawns. | [0.1.9 ZIP](https://github.com/grey-point/valheim/raw/refs/heads/main/BoneSpire/releases/BoneSpire_0.1.9_Thunderstore.zip) | [Bone Spire guide](BoneSpire/source/current/) |
+| [DarkCellars](DarkCellars/) | Darken enclosed lower floors while preserving light from torches, fires, and lamps. | [0.1.1-alpha ZIP](https://github.com/grey-point/valheim/raw/refs/heads/main/DarkCellars/releases/DarkCellars-0.1.1-alpha.zip) | [DarkCellars guide](DarkCellars/source/current/) |
 
-Original source and release archives for all three projects were recovered from the ChatGPT Library and supplied uploads on November 27, 2026. 32 ZIP files passed CRC verification. See [recovery status](RECOVERED-PACKAGES.md) and [checksums](SHA256SUMS.txt). The ZIP payloads have not yet been transferred into this GitHub repository. The checksum paths describe the intended import layout, not present repository files.
+## Installation
 
-Each mod has its own folder. Keep original archives byte-identical; distinguish the current source and releases from historical versions. No new compilation, publication or runtime validation was performed during recovery.
+Download the ZIP for the mod you want and follow its guide.  GitHub’s **Code → Download ZIP** includes the entire development archive.
+
+- **LoxWagon** requires BepInExPack Valheim and Jötunn.  Version 0.11.3 restores 0.11.0 gameplay and inventory behavior.  Multiplayer is unsupported.
+- **Bone Spire** requires BepInExPack Valheim and Jötunn.  For multiplayer, install the same version on the server and each client.
+- **DarkCellars** requires BepInExPack Valheim.  Install this alpha on each client that should use the effect.  The dedicated server does not need it.
+
+## Development archive
+
+Each mod’s `source/current/` directory contains the extracted files from its original source ZIP.  The original source and release ZIPs are in `source/` and `releases/`.  Earlier packages are in [LoxWagon history](LoxWagon/archive/) and [Bone Spire history](BoneSpire/archive/).
+
+See the [package inventory](RECOVERED-PACKAGES.md) and [SHA-256 checksums](SHA256SUMS.txt) for all 32 original ZIPs.  These checks verify file integrity.  Compatibility with the latest Valheim build has not been tested as part of this import.

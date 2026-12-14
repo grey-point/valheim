@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>BoneSpire</AssemblyName>
+    <Version>0.1.9</Version>
+    <OutputType>Library</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Deterministic>true</Deterministic>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <NetStandardFacade Condition="'$(NetStandardFacade)' == '' and Exists('$(GameManaged)/netstandard.dll')">$(GameManaged)/netstandard.dll</NetStandardFacade>
+    <NetStandardFacade Condition="'$(NetStandardFacade)' == '' and Exists('$(UnityManaged)/netstandard.dll')">$(UnityManaged)/netstandard.dll</NetStandardFacade>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" Condition="'$(FrameworkPathOverride)' == ''" />
+    <Compile Include="Source/*.cs" />
+    <Reference Include="$(GameManaged)/assembly_*.dll" Private="false" />
+    <Reference Include="$(GameManaged)/gui_framework*.dll" Private="false" />
+    <Reference Include="$(UnityManaged)/UnityEngine*.dll" Private="false" />
+    <Reference Include="$(UnityManaged)/Unity.TextMeshPro*.dll" Private="false" />
+    <Reference Include="netstandard" Condition="'$(NetStandardFacade)' != ''"><HintPath>$(NetStandardFacade)</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx"><HintPath>$(BepInExCore)/BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(BepInExCore)/0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Jotunn"><HintPath>$(JotunnDll)</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="CheckReferences" BeforeTargets="ResolveReferences">
+    <Error Condition="'$(GameManaged)' == ''" Text="GameManaged must point to Valheim's Managed directory (assembly_valheim.dll), or a reference assembly directory." />
+    <Error Condition="'$(UnityManaged)' == ''" Text="UnityManaged must point to Valheim's Managed directory, or matching Unity references." />
+    <Error Condition="!Exists('$(BepInExCore)/BepInEx.dll')" Text="BepInExCore must contain BepInEx.dll and 0Harmony.dll." />
+    <Error Condition="!Exists('$(JotunnDll)')" Text="JotunnDll must point to Jotunn.dll 2.30.2 or newer." />
+  </Target>
+</Project>

@@ -1,5 +1,7 @@
 # LoxWagon
 
-Current recovered source and release: 0.11.3. Recovery release restoring the delivered 0.11.0 runtime behavior; historical notes explain the compatibility limitations and deferred changes. Original 0.11.0 and 0.11.3 release DLLs match the recorded checksums.
+[Source and installation](source/current/) · [Release ZIP](releases/LoxWagon-0.11.3.zip) · [Source ZIP](source/LoxWagon-0.11.3-source.zip)
 
-Source and releases recovered for each version from 0.10.5 to 0.11.3. ZIP import pending; see the root recovery inventory and checksums. Original [development notes](docs/LoxWagon-next-update-notes.md) and [release README](archive/Original-release-README.md) are preserved.
+Version **0.11.3** restores the gameplay and inventory behavior of 0.11.0.  Multiplayer is unsupported.
+
+The [archive](archive/) contains earlier versions from 0.10.5 through 0.11.2.  The [development notes](docs/LoxWagon-next-update-notes.md) and [original release README](archive/Original-release-README.md) document earlier work.

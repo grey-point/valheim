@@ -1,0 +1,353 @@
+{
+  "parameters": {
+    "floorHeight": 2.38,
+    "woodWarp": 0.12,
+    "floorWidth": 2.32,
+    "bedXShift": 0.39,
+    "bedZShift": 0.22,
+    "crate1X": 0.25,
+    "crate1Z": -1.5,
+    "crate1Rot": -10,
+    "box1LanternRot": -25,
+    "box1LanternY": 0.02,
+    "crate2X": -0.86,
+    "crate2Y": 0.53,
+    "crate2Z": 2.23,
+    "crate2Rot": 0,
+    "crate3X": -0.85,
+    "crate3Z": 2.2,
+    "crate3Rot": -10,
+    "barrel1X": 0.87,
+    "barrel1Z": -1.1,
+    "barrel2X": -0.91,
+    "barrel2Z": 2.85,
+    "workbenchXShift": -0.01,
+    "workbenchZShift": 0.2,
+    "fillerX": 1.36,
+    "fillerY": 2.68,
+    "fillerZ": 0.7,
+    "fillerSizeX": 0.73,
+    "fillerSizeY": 0.17,
+    "fillerSizeZ": 5.24,
+    "fillerRoll": 70,
+    "sideBarrelX": 1.89,
+    "sideBarrelY": 2.45,
+    "sideBarrelZ": 1.85,
+    "shieldX": 1.78,
+    "shieldY": 2.83,
+    "shieldZ": 3.06,
+    "shieldAngle": -17,
+    "rightBoxX": 1.85,
+    "rightBoxY": 2.5,
+    "rightBoxZ": 0.72,
+    "rightBoxAngle": -17,
+    "leftBoxX": -1.85,
+    "leftBoxY": 2.55,
+    "leftBoxZ": 0.97,
+    "leftBoxAngle": 18,
+    "leftBarrelX": -1.88,
+    "leftBarrelY": 2.47,
+    "leftBarrelZ": 1.87,
+    "fabricX": -1.83,
+    "fabricY": 2.64,
+    "fabricZ": -0.59,
+    "hoopWidth": 3.4,
+    "frameTop": 5.46,
+    "frontHoopZ": -1.84,
+    "rearHoopZ": 3.1,
+    "beamOverhang": 1.44,
+    "hoopDiameter": 0.24,
+    "hoopBow": 0.07,
+    "lanternZShift": -0.11,
+    "stepWidth": 1.84,
+    "stepDrop": 0.56,
+    "stepOffset": 0,
+    "stepThickness": 0.14,
+    "dividerLift": 0,
+    "dividerBoardGap": 0.02,
+    "dividerZ": 0.16,
+    "dividerWidth": 2.44,
+    "wheelThickness": 1.1,
+    "leftSmallBarrelX": -2.03,
+    "leftSmallBarrelY": 3.03,
+    "leftSmallBarrelZ": 0.88,
+    "rightBox2X": 1.85,
+    "rightBox2Y": 2.5,
+    "rightBox2Z": 0.05,
+    "rightBox2Angle": -12,
+    "rightSmallBoxX": 2.04,
+    "rightSmallBoxY": 3.01,
+    "rightSmallBoxZ": 1.85,
+    "rightSmallBoxAngle": -4,
+    "avatarInside": 1,
+    "showTarp": 1,
+    "cargoSlots": 24,
+    "wheelTrackIncrease": 0,
+    "upperWagonLower": 0
+  },
+  "profiles": [
+    [
+      [
+        -1.58,
+        2.985,
+        -1.84
+      ],
+      [
+        -1.6500000000000001,
+        3.62085,
+        -1.84
+      ],
+      [
+        -1.6234000000000002,
+        4.18605,
+        -1.84
+      ],
+      [
+        -1.3588,
+        4.84545,
+        -1.84
+      ],
+      [
+        -0.7426,
+        5.1869250000000005,
+        -1.84
+      ],
+      [
+        0,
+        5.34,
+        -1.84
+      ],
+      [
+        0.7426,
+        5.1869250000000005,
+        -1.84
+      ],
+      [
+        1.3588,
+        4.84545,
+        -1.84
+      ],
+      [
+        1.6234000000000002,
+        4.18605,
+        -1.84
+      ],
+      [
+        1.6500000000000001,
+        3.62085,
+        -1.84
+      ],
+      [
+        1.58,
+        2.985,
+        -1.84
+      ]
+    ],
+    [
+      [
+        -1.58,
+        2.985,
+        -0.19333333333333336
+      ],
+      [
+        -1.6500000000000001,
+        3.61842,
+        -0.19333333333333336
+      ],
+      [
+        -1.6234000000000002,
+        4.1814599999999995,
+        -0.19333333333333336
+      ],
+      [
+        -1.3588,
+        4.83834,
+        -0.19333333333333336
+      ],
+      [
+        -0.7426,
+        5.178509999999999,
+        -0.19333333333333336
+      ],
+      [
+        0,
+        5.3309999999999995,
+        -0.19333333333333336
+      ],
+      [
+        0.7426,
+        5.178509999999999,
+        -0.19333333333333336
+      ],
+      [
+        1.3588,
+        4.83834,
+        -0.19333333333333336
+      ],
+      [
+        1.6234000000000002,
+        4.1814599999999995,
+        -0.19333333333333336
+      ],
+      [
+        1.6500000000000001,
+        3.61842,
+        -0.19333333333333336
+      ],
+      [
+        1.58,
+        2.985,
+        -0.19333333333333336
+      ]
+    ],
+    [
+      [
+        -1.58,
+        2.985,
+        1.4533333333333334
+      ],
+      [
+        -1.6500000000000001,
+        3.6222,
+        1.4533333333333334
+      ],
+      [
+        -1.6234000000000002,
+        4.1886,
+        1.4533333333333334
+      ],
+      [
+        -1.3588,
+        4.8494,
+        1.4533333333333334
+      ],
+      [
+        -0.7426,
+        5.191599999999999,
+        1.4533333333333334
+      ],
+      [
+        0,
+        5.345,
+        1.4533333333333334
+      ],
+      [
+        0.7426,
+        5.191599999999999,
+        1.4533333333333334
+      ],
+      [
+        1.3588,
+        4.8494,
+        1.4533333333333334
+      ],
+      [
+        1.6234000000000002,
+        4.1886,
+        1.4533333333333334
+      ],
+      [
+        1.6500000000000001,
+        3.6222,
+        1.4533333333333334
+      ],
+      [
+        1.58,
+        2.985,
+        1.4533333333333334
+      ]
+    ],
+    [
+      [
+        -1.58,
+        2.985,
+        3.1000000000000005
+      ],
+      [
+        -1.6500000000000001,
+        3.61977,
+        3.1000000000000005
+      ],
+      [
+        -1.6234000000000002,
+        4.18401,
+        3.1000000000000005
+      ],
+      [
+        -1.3588,
+        4.84229,
+        3.1000000000000005
+      ],
+      [
+        -0.7426,
+        5.183185,
+        3.1000000000000005
+      ],
+      [
+        0,
+        5.336,
+        3.1000000000000005
+      ],
+      [
+        0.7426,
+        5.183185,
+        3.1000000000000005
+      ],
+      [
+        1.3588,
+        4.84229,
+        3.1000000000000005
+      ],
+      [
+        1.6234000000000002,
+        4.18401,
+        3.1000000000000005
+      ],
+      [
+        1.6500000000000001,
+        3.61977,
+        3.1000000000000005
+      ],
+      [
+        1.58,
+        2.985,
+        3.1000000000000005
+      ]
+    ]
+  ],
+  "parts": {
+    "Original wagon tub and fixed chassis": "18346ddbd075ac1fcad160d4d5bce903f35ea18867597f19259ea2ca8b60f269",
+    "Front wheel left rim, 2x width": "08b28b0ed82a56bc6b73076dbfe6d9b14651854c87fa49a68db7060ca0f77b4b",
+    "Front wheel left spokes, 1.5x section": "778c6f3610ecb26e827afe71ce0a97a895e3b7c0478ede29614cd2ccde508093",
+    "Front wheel left original hub": "4e1d2b51994392eeacfe32828894523bbec1db71f2da5f7a7a4f789d5bd81ff4",
+    "Front wheel right rim, 2x width": "0a3741698e63c9c8d879ca2c288496b627eed68c52c641fd857d0f3d4cf85ff4",
+    "Front wheel right spokes, 1.5x section": "554a361c010e113a886bb86b9ae082cf07377292fcf9a5150b75a76450e90993",
+    "Front wheel right original hub": "dace8dd5a3788dcae16b4e2a7c6efb00fdd1827d60721e8c9f753daa0a6600fb",
+    "Rear wheel left rim, 2x width": "9b9fa2c63e371be858ab1a47eabf21e574b422f0bc4fda5bcc4b9158fb973333",
+    "Rear wheel left spokes, 1.5x section": "3c3b620463f58327669a2552d243f4de906b5fbbed5f31aa4d1db2af1d843331",
+    "Rear wheel left original hub": "e57a83f8ac75c3f371530d45241141c91fd4172b4031212057ffcd80e7d69aa1",
+    "Rear wheel right rim, 2x width": "bc57983b8f1a4497d1b74afb861b196bf961af523ede5bc4f3b97b8fb2094662",
+    "Rear wheel right spokes, 1.5x section": "b826e8c4303a3bead3f3f5222832eb9b5bc34b9368c27c59d50c24aba18998d9",
+    "Rear wheel right original hub": "eb0b35ffcc39999324520dd2813a567a1dbb1310424930261c12135a823bae16",
+    "Existing flared shafts": "91790d243b1d0e7529ba71bd105fa59f388128e187b0900a69616577d00295a0",
+    "Original front axle": "cdb8f341465f1689cf9e3057409de9e4d4f48344ef12dd5e97c5eb87d7cefb62",
+    "Existing front bench, two seat positions": "0e33bff54b8b7c8d03b068b60e262ec02945f20038eb666789833960e703f02d",
+    "Transverse floor board 1": "07504b24fa830da7bcc6f8b5a4675e6e72471bf18171e5bce500a1379ce55968",
+    "Transverse floor board 2": "e58687e6ea04d1584f1f2078c98491a620f47832c2b32af73fc9c2f6edb22eb2",
+    "Transverse floor board 3": "d5012826a8bcec735968f388b316fa9ebf76daae31d56ad120ec14ddd7698aea",
+    "Transverse floor board 4": "aa3018eb8a693e9422a4896b45ebfd23e04926c5a5338c70adb0e079d496ba66",
+    "Transverse floor board 5": "c58619f97a450de5b23451a9bfc8d816abdd5e9fc7a4699b8dba22186f811041",
+    "Transverse floor board 6": "1733cfe6f40ccc49defab2d217739c7d3f50b2196f0c0fbe2971b084cd9c0d59",
+    "Transverse floor board 7": "ac809ea1e6787a956e34db0a05ddff66d1844f55b6d5f31b1b9a447c67ea0678",
+    "Transverse floor board 8": "8bca5251ddafd6d520b1113c9cbe83f74e2bb32ef160a7e025a45ffb06d564db",
+    "Transverse floor board 9": "4ee46e474978076d44a682d5341c667ac28d3f74d5a23365e97ff98a4c03fbe3",
+    "Transverse floor board 10": "6bc11b4bf4e4c69b4d6b079c70fea85024fa8d988592e5310360d8c54bf5bfc1",
+    "Transverse floor board 11": "1950a6361e4350f73d84c404c9254e02c7d26996b9b61b034d5ed0479e9f44cd",
+    "Transverse floor board 12": "92edd380360c3608cb01bf8f82d0ed655debcedfc9981b0e041dd70b58adb074",
+    "Rear tread 1": "ad962ec1db632b8077df34ad187f6bbdea777587b6f09cb2d561d9f8dee0e8d7",
+    "Rear tread 2": "42b2b7f559a15134b9b8c974a67bd6505c9c8612519aa4bef60eff7e75908ea0",
+    "Notched rectangular stair stringer -1": "43c04e4e2ffa6fd480bf691971e0c1a784a4ed1b8a4144c61bab8dfde218e011",
+    "Notched rectangular stair stringer 1": "bfe2a18efe1ea82958a52437983e0efee26a912835efde7ed6029dde5b3c3784",
+    "Rear floor underside stair attachment": "19c6233a78a55e25bb90fe16a75f1fba876ffa64089df090c1a15218510d8a86"
+  }
+}

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+ <ItemGroup><Compile Include="ConfigTests.cs"/><Compile Include="../Source/SpireConfig.cs"/><Compile Include="../Source/SpireRules.cs"/>
+ <Reference Include="BepInEx"><HintPath>$(BepInExCore)/BepInEx.dll</HintPath></Reference>
+ <Reference Include="Jotunn"><HintPath>$(JotunnDll)</HintPath></Reference></ItemGroup>
+</Project>

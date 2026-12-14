@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems><ImplicitUsings>enable</ImplicitUsings>
+    <DefineConstants Condition="'$(WagonRangeSource)' != ''">$(DefineConstants);LOXWAGON</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="RuntimeTests.cs" /><Compile Include="RuntimeDoubles.cs" /><Compile Include="HarmonyStubs.cs" />
+    <Compile Include="../Source/SpireAccess.cs" /><Compile Include="../Source/SpireContainerRangePatch.cs" />
+    <Compile Include="../Source/SpireHoverPatch.cs" /><Compile Include="../Source/SpireInteractRangePatch.cs" />
+    <Compile Include="../Source/SpireCoverage.cs" /><Compile Include="../Source/SpireRules.cs" />
+    <Compile Include="$(WagonRangeSource)" Condition="'$(WagonRangeSource)' != ''"/>
+  </ItemGroup>
+</Project>

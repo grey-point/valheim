@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><ImplicitUsings>enable</ImplicitUsings><NativeMaterialsSource Condition="'$(NativeMaterialsSource)' == ''">../Source/NativeMaterials.cs</NativeMaterialsSource></PropertyGroup>
+ <ItemGroup><Compile Include="NativeMaterialsTests.cs" /><Compile Include="$(NativeMaterialsSource)" /></ItemGroup>
+</Project>

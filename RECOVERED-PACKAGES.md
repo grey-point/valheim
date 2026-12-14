@@ -1,9 +1,21 @@
-# Original package recovery
+# Original package inventory
 
-November 27, 2026. Direct enumeration of the Valheim project folder and the Library recovered the latest source and release packages for all three projects.
+The November 27, 2026 recovery yielded 32 original ZIPs totaling 359,368,723 bytes.  The December 14 import preserved all 32 byte for byte and extracted 226 files from the three current source packages.
 
-- LoxWagon: source and release for each version 0.10.5 through 0.11.3. The 0.11.0 and 0.11.3 DLL SHA-256 values match the historical delivery records. Keep 0.11.3 as current source, not 0.11.2.
-- Bone Spire: source and release 0.1.9, 0.1.7, 0.1.5 and 0.1.4; additional historical releases 0.1.6, 0.1.3, 0.1.2 and 0.1.1. Materialized copies of 0.1.2 and 0.1.6 source failed ZIP validation and are excluded.
-- DarkCellars: 0.1.1-alpha source and matching release. The recovered source has five C# files including validation; build-info SHA-256 matches the supplied DLL. Its historical build record reports 29 regression checks; no in-game testing is established.
+| Mod | Current version | Files in current source | Current ZIPs | Earlier ZIPs |
+| --- | --- | ---: | ---: | ---: |
+| [LoxWagon](LoxWagon/) | 0.11.3 | 129 | 2 | 16 |
+| [Bone Spire](BoneSpire/) | 0.1.9 | 80 | 2 | 10 |
+| [DarkCellars](DarkCellars/) | 0.1.1-alpha | 17 | 2 | 0 |
 
-32 verified original archives, totaling 359,368,723 bytes. SHA256SUMS.txt records exact checksums and proposed repository paths. **Binary import remains pending.** This inventory does not represent committed ZIPs. Earlier versions beyond the listed range have not all been recovered or validated. No rebuilding or substitution of original assets occurred.
+## Coverage
+
+- **LoxWagon** includes source and release packages for every version from 0.10.5 through 0.11.3.  The 0.11.0 and 0.11.3 DLL checksums match the historical delivery records.
+- **Bone Spire** includes source and release packages for 0.1.4, 0.1.5, 0.1.7, and 0.1.9.  Only release packages are available for 0.1.1, 0.1.2, 0.1.3, and 0.1.6.  The recovered 0.1.2 and 0.1.6 source copies failed ZIP validation and were excluded.
+- **DarkCellars** includes the alpha source and matching release.  The DLL matches its [build record](DarkCellars/source/current/BUILD-INFO.json), which reports 29 regression checks and no Unity scene or in-game testing.
+
+## Verification
+
+Each ZIP passed CRC validation and matched its entry in [SHA256SUMS.txt](SHA256SUMS.txt).  To verify a checkout from the repository root, run `sha256sum -c SHA256SUMS.txt` on Linux or `shasum -a 256 -c SHA256SUMS.txt` on macOS.
+
+The import preserved the original binaries and assets.  It did not rebuild the mods or test gameplay.

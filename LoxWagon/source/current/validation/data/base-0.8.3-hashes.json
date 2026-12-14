@@ -1,0 +1,18 @@
+{
+  "ArticulatedChassis.cs": "3a80ea83aa8bd0a146e7b9d31b0816689b84f0708bcae5cb56666ea4fe865eb6",
+  "CargoContact.cs": "ac679ff897fabb717d359a1b61953d7433e71b9671c1b01ef0539298c331379c",
+  "WagonBuoyancy.cs": "518b013e463a88ad996013fa3977fe7e5b4632b5868be117716c58448f1fbea7",
+  "CargoCollisionData.cs": "c891fa2dda33f5f69b4315afcecce20c04446a0cb334236f1d8c14bed0bc2168",
+  "WagonSeats.cs": "77be17219bdb8debf14fa1b091006e4e429682534d76d3944a7a25422cf2abe7",
+  "WagonFur.cs": "0881092f19aed31dde7bb1e2c73691d8551832658a1ce80844c558259ea4daba",
+  "WagonBench.cs": "061567fbc1ca7d2359f2028b77d68f1989341a67aa5d4ce24c1344ce715c2745",
+  "VisualWheels.cs": "fd9ac84af3dc8720e0b40ffb1a48f42597f5782c672cec3058b5480e9137cd25",
+  "WagonNetworkHitch.cs": "e89de5ab4d424c1967c599ca4cb653525489f249b8733241bb32bc59484730ab",
+  "WagonRugSurface.cs": "043cd748d8e082b5b2359d54228cea8ebde81ad504041e404a84b309bdba25f8",
+  "WagonTarpTexture.cs": "908e37971cd37693c7d470651e778c53c985caf5986e6fbca29a40a67d1eb646",
+  "WagonCargo.cs": "4049d23215624fb6a4813c7ac87e9b89bd5edea5cfeb3425fc40016976ece8e0",
+  "CargoLayout.cs": "7bd341363e285b37aafa830c8003778bbb819a417d8ee09e931c6f9446e01be6",
+  "WagonRecovery.cs": "e6cd202d3e7aa8613164f4fb6e1eb9cf1258b2e0f81396bad018ad59f4d2de0f",
+  "WagonCollision.cs": "f526c08f2ee971f4566750d8b88a4980b7db25729c0bc7eac34a50d2fae5dedb",
+  "WagonInventoryRange.cs": "b30487c624e622ba40a6c5ef48500dbda90e1a3e7c557189e2caece36164fcf5"
+}
