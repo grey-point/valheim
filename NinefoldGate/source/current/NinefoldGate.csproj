@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoStdLib>true</NoStdLib>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AssemblyName>NinefoldGate</AssemblyName>
+    <Version>0.1.6</Version>
+    <ManagedPath Condition="'$(ManagedPath)' == ''">$(GamePath)/valheim_Data/Managed</ManagedPath>
+    <BepInExCorePath Condition="'$(BepInExCorePath)' == ''">$(GamePath)/BepInEx/core</BepInExCorePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <Reference Include="$(ManagedPath)/*.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepInExCorePath)/BepInEx.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepInExCorePath)/0Harmony.dll"><Private>false</Private></Reference>
+    <EmbeddedResource Include="ninefold_gate_v21.meshbin" LogicalName="NinefoldGate.Geometry" />
+    <EmbeddedResource Include="rune-surfaces.bin" LogicalName="NinefoldGate.Runes" />
+  </ItemGroup>
+</Project>

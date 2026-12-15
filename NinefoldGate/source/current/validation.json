@@ -1,0 +1,28 @@
+{
+  "triangles": 30048,
+  "groups": {
+    "stone_1": 8864,
+    "stone_0": 7632,
+    "stone_2": 7672,
+    "band_2": 144,
+    "dial_0": 1464,
+    "band_1": 84,
+    "dial_2": 2124,
+    "dial_1": 1440,
+    "band_0": 156,
+    "face_dial": 180,
+    "face_lock_01": 32,
+    "face_lock_02": 32,
+    "face_lock_03": 32,
+    "face_lock_04": 32,
+    "face_lock_05": 32,
+    "face_lock_06": 32,
+    "face_lock_07": 32,
+    "face_lock_08": 32,
+    "face_lock_09": 32
+  },
+  "gameMasks": 10,
+  "dialInscriptions": 40,
+  "materialsGLB": 3,
+  "inGameTested": false
+}

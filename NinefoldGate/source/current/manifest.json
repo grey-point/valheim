@@ -1,0 +1,9 @@
+{
+  "name": "NinefoldGate",
+  "version_number": "0.1.6",
+  "website_url": "",
+  "description": "Ninefold Gate model 21 with native stone materials and glowing rune surfaces. Test recipe costs 1 Stone.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2350"
+  ]
+}
