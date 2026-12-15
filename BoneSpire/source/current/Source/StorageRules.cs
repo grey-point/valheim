@@ -19,6 +19,7 @@ namespace GreyPoint.BoneSpire
             var prefab = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab("BoneFragments") : null;
             return prefab != null ? Math.Max(1, prefab.GetComponent<ItemDrop>().m_itemData.m_shared.m_maxStackSize) : 50;
         }
+        internal static bool IsSpire(Inventory inv) => inv!=null && States.TryGetValue(inv,out var state) && state.Spire!=null && state.Loading==0;
         internal static bool IsRecovering(Inventory inv) => inv != null && States.TryGetValue(inv, out var state) && state.Spire != null &&
             inv.GetAllItems().Count > SpireRules.Width(state.Spire.IsGreater) * SpireRules.Rows(state.Spire.IsGreater);
         internal static void PrepareLoad(Container container)
@@ -140,9 +141,20 @@ namespace GreyPoint.BoneSpire
     [HarmonyPatch(typeof(InventoryGrid), nameof(InventoryGrid.DropItem))]
     internal static class BoneInventoryDropPatch
     {
-        private static bool Prefix(InventoryGrid __instance, Inventory __0, ItemDrop.ItemData __1, int __2, ref bool __result)
+        private static bool Prefix(InventoryGrid __instance, Inventory __0, ItemDrop.ItemData __1, int __2, Vector2i __3, ref bool __result)
         {
             var target = __instance.GetInventory();
+            // Reject a reverse swap before the game removes either stack.
+            if (!ReferenceEquals(target,__0) && StorageRules.IsSpire(__0) && target!=null && __1!=null && __2==__1.m_stack)
+            {
+                var other=target.GetItemAt(__3.x,__3.y);
+                if(other!=null && (!StorageRules.IsBone(other)||!StorageRules.IsBone(__1)))
+                {
+                    Player.m_localPlayer?.Message(MessageHud.MessageType.Center,"Move the stack to an empty slot.");
+                    __result=false;
+                    return false;
+                }
+            }
             if (ReferenceEquals(target, __0) || StorageRules.Allows(target, __1, __2)) return true;
             Player.m_localPlayer?.Message(MessageHud.MessageType.Center,
                 StorageRules.IsBone(__1) ? "Bone storage is full. Split the stack to fit the remaining capacity." : "Bone Spires only accept Bone Fragments.");

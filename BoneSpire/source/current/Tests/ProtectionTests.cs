@@ -38,15 +38,15 @@ foreach (string name in new[] {"Boar","Deer","Neck","Hare"})
 }
 ZDOMan.instance=new ZDOMan();
 SpireRules.Protection=new ProtectionValues(20,80,2,8,40);
-var trophy = new ZDO("gp_bonespire_lesser_trophy".GetStableHashCode(),Vector3.zero,200);
+var satellite=Make(false,0,0,200);
 StorageRules.StackSize=50;
-ZDOMan.instance.Add(trophy);
-Check(!SpawnProtection.IsProtected(Vector3.zero),"Trophy Spire has no independent protection");
+ZDOMan.instance.Add(satellite);
+Check(!SpawnProtection.IsProtected(Vector3.zero),"Lesser Spire has no independent protection");
 var left=Make(true,-40,0,0);var right=Make(true,40,0,900);
 ZDOMan.instance.Add(left);ZDOMan.instance.Add(right);SpawnProtection.Invalidate();
 Check(SpawnProtection.CurrentZones().Single(z=>z.Id==left).Radius==28 && SpawnProtection.CurrentZones().Single(z=>z.Id==right).Radius==88,"Multiple Greaters at configured link boundary");
-trophy.Bones=100;SpawnProtection.Invalidate();
-Check(SpawnProtection.CurrentZones().Single(z=>z.Id==left).Radius==25,"Trophy Spire scales with individual fragment count");
+satellite.Bones=100;SpawnProtection.Invalidate();
+Check(SpawnProtection.CurrentZones().Single(z=>z.Id==left).Radius==25,"Lesser Spire scales with individual fragment count");
 SpireRules.Protection=new ProtectionValues(10,100,0,5,100);
 ZDOMan.instance=new ZDOMan();Check(SpawnProtection.CurrentZones().Count==0&&!SpawnProtection.IsProtected(Vector3.zero),"World switch discards prior zones");
 Check(BoneSpirePlugin.Log.Errors.Count==0,"Saved-world index completed without fallback errors");

@@ -8,8 +8,8 @@ ce46d57dc9bb4c08d695b73d753f1d512b4f34f8abbb8bebe05e6541c5a8bde6  BoneSpire/arch
 7777456572d9fe4ed785dbd53e8c7daa2ede5d3a8dfe1d9ac95d9decfea0b4af  BoneSpire/archive/v0.1.6/BoneSpire_0.1.6_Thunderstore.zip
 3686aa466319c74dab7f5ec1f7c8736d4a5d9cd8481b67a271d3a3756895ce1f  BoneSpire/archive/v0.1.7/BoneSpire_0.1.7_Source.zip
 f3af69f9642858791260aa9ee60986981f85493f3a5959a9cde7069db8d40393  BoneSpire/archive/v0.1.7/BoneSpire_0.1.7_Thunderstore.zip
-ad4c7130eae699bee79c69708edb297d6e755756e9ea5884c95a1ae3c059a876  BoneSpire/releases/BoneSpire_0.1.9_Thunderstore.zip
-9acfce77c7616e85bd1f96683b2f55b101bff47402efc87d261faa851132398c  BoneSpire/source/BoneSpire_0.1.9_Source.zip
+ad4c7130eae699bee79c69708edb297d6e755756e9ea5884c95a1ae3c059a876  BoneSpire/archive/v0.1.9/BoneSpire_0.1.9_Thunderstore.zip
+9acfce77c7616e85bd1f96683b2f55b101bff47402efc87d261faa851132398c  BoneSpire/archive/v0.1.9/BoneSpire_0.1.9_Source.zip
 77c3720a037b5d34182a46281b95e393b6ebad3ac23266d3c6655110ca5be268  DarkCellars/releases/DarkCellars-0.1.1-alpha.zip
 68e5918f96c3594ae9674763a70265e46e4041c4026fd7bfd5ea4cbd2c9593e5  DarkCellars/source/DarkCellars-0.1.1-alpha-source.zip
 aed091c4b057834ce166906722af74569c3059101f6fa983bdf3dc4770dbec1b  LoxWagon/archive/v0.10.5/LoxWagon-0.10.5-source.zip

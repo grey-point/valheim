@@ -198,7 +198,7 @@ internal static class NativeTimber
 				Beam(parent, vector2 - vector * 0.25f, vector2 + vector * 1.1f + Vector3.up * 0.35f, 0.075f);
                 var socket = new GameObject("gp_bs_lantern_post_" + i).transform;
                 socket.SetParent(parent, false);
-                socket.localPosition = vector2 + vector * .94f + Vector3.up * .24f;
+                socket.localPosition = vector2 + vector * 1.025f + Vector3.up * .253f;
                 socket.localRotation = Quaternion.LookRotation(vector, Vector3.up);
                 sockets.Add(socket);
 			}

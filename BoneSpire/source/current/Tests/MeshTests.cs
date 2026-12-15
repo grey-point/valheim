@@ -18,24 +18,28 @@ foreach(string path in Directory.EnumerateFiles(assets,"*.bsm"))
 {
     var model=BakedMeshData.Read(path);
     var tiers=model.Select(p=>(int)p.Tier).Distinct().Order().ToArray();
-    if (Path.GetFileName(path)=="trophy-halo.bsm")
-    {
-        Check(tiers.SequenceEqual(new[]{0,1,2,3,4,5}),"One permanent backing and five ornament stages");
-        for (int i=1;i<=5;i++) Check(model.Any(v=>v.Tier==i && v.Kind==1) && model.Any(v=>v.Tier==i && v.Kind==2),"Every stage has bone and shared bindings");
-        continue;
-    }
     Check(tiers[0]==1 && tiers[^1]==20,Path.GetFileName(path)+" must cover the first and last growth stages");
-    if(Path.GetFileName(path).StartsWith("lesser") && !Path.GetFileName(path).Contains("lod"))
+    if(Path.GetFileName(path).StartsWith("greater"))
     {
-        int previous=0;
-        for(int stage=0;stage<=20;stage++)
+        var slots=BakedMeshData.Read(Path.Combine(assets,"greater.bsm")).Select(p=>(p.Tier,p.Kind,p.Material)).ToHashSet();
+        Check(model.All(p=>slots.Contains((p.Tier,p.Kind,p.Material))),"LOD slots exist");
+        foreach(int tier in Enumerable.Range(1,20))
+            Check(model.Any(p=>p.Tier==tier && p.Kind==3 && p.Material==7),"Skulls at every stage");
+        for(int i=0;i<8;i+=2)
         {
-            float top=0;
-            foreach(var part in model.Where(v=>v.Kind==2 && v.Tier<=stage))
-                for(int j=1;j<part.Vertices.Length;j+=6) top=Math.Max(top,part.Vertices[j]);
-            int halo=SpireRules.OrnamentStage(top,5.65f);
-            Check(halo>=previous && (top>5.55f || halo==0) && (stage<20 || halo==5),"Reversible halo follows actual shaft height");
-            previous=halo;
+            double y=4.2+i*1.8,r=2.55*(1-.79*Math.Pow(y/20,.982))+.925,a=i*Math.PI/4+.13;
+            double min=1000;
+            foreach(var part in model)
+            {
+                var v=part.Vertices;
+                for(int j=0;j<v.Length;j+=6)
+                {
+                    if(v[j+1]<y-1.13 || v[j+1]>y+.29) continue;
+                    double dx=v[j]-r*Math.Sin(a),dz=v[j+2]-r*Math.Cos(a);
+                    min=Math.Min(min,dx*dx+dz*dz);
+                }
+            }
+            Check(min>Math.Pow(LanternFit.MaxRadius+.02,2),"Free lantern path "+path+" mount "+i+" "+Math.Sqrt(min));
         }
     }
     if(Path.GetFileName(path).StartsWith("lesser"))
@@ -53,4 +57,7 @@ foreach(string path in Directory.EnumerateFiles(assets,"*.bsm"))
         }
     }
 }
+Check(LanternFit.Axis(.39f,.39f,.73f)==2 && LanternFit.Axis(.38f,.71f,.38f)==1 && LanternFit.Axis(.78f,.46f,.46f)==0,"Orient stock and alternate meshes");
+Check(LanternFit.Scale(.39f,.72f,.39f)==1f && LanternFit.Scale(.68f,.92f,.68f)<.71f,"Fit with clearance");
+Check(LanternFit.Drop>.38f && LanternFit.Drop+.91f<1.37f,"Chain length and clearance");
 Console.WriteLine($"PASS {checks} fragment thresholds and baked-model checks.");

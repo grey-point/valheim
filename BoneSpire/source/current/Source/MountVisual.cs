@@ -9,8 +9,7 @@ internal static class MountVisual
 {
     private static Mesh chain;
     private static Material iron;
-    private static bool hasWallFrame, lightWarning;
-    private static Quaternion wallRotation = Quaternion.identity;
+    private static bool lightWarning;
 
     private static GameObject Group(Transform parent,string name)
     {
@@ -27,7 +26,7 @@ internal static class MountVisual
         {
             if (script == null) continue;
             string type = script.GetType().Name;
-            if (script is IEquipmentVisual || script is LightFlicker || script is LightLod ||
+            if (script is LightFlicker || script is LightLod ||
                 type == "LightScaler" || type == "Billboard") continue;
             Object.DestroyImmediate(script);
         }
@@ -36,40 +35,6 @@ internal static class MountVisual
         foreach (var body in model.GetComponentsInChildren<Rigidbody>(true)) Object.DestroyImmediate(body);
         model.SetActive(true);
         return model;
-    }
-
-    internal static GameObject Trophy(GameObject prefab,ItemDrop.ItemData item,Transform socket)
-    {
-        var group = Group(socket,"Mounted " + prefab.name);
-        var attach = ItemStand.GetAttachPrefab(prefab);
-        var model = CopyArt(attach != null ? ItemStand.GetAttachGameObject(attach) : prefab,group.transform);
-        if (!hasWallFrame)
-        {
-            var stand = PrefabManager.Instance.GetPrefab("itemstand")?.GetComponent<ItemStand>();
-            if (stand != null && stand.m_attachOther != null)
-            {
-                wallRotation = Quaternion.Inverse(stand.transform.rotation) * stand.m_attachOther.rotation;
-                hasWallFrame = true;
-            }
-        }
-        group.transform.localRotation = wallRotation;
-        model.transform.localPosition = attach != null ? attach.transform.localPosition : Vector3.zero;
-        model.transform.localRotation = attach != null ? attach.transform.localRotation : Quaternion.identity;
-        model.transform.localScale = Vector3.Scale((attach != null ? attach : prefab).transform.localScale,item.GetScale(item.m_quality));
-        if (item.m_shared.m_itemStandOffsets != null)
-        {
-            foreach (var offset in item.m_shared.m_itemStandOffsets)
-            {
-                if ((offset.m_orientations & ItemStand.Orientation.Vertical) == 0) continue;
-                model.transform.localPosition += offset.m_position;
-                model.transform.localRotation *= Quaternion.Euler(offset.m_rotation);
-                model.transform.localScale = Vector3.Scale(model.transform.localScale,offset.m_scale);
-                break;
-            }
-        }
-        model.GetComponentInChildren<IEquipmentVisual>(true)?.Setup(item.m_variant);
-        group.SetActive(true);
-        return group;
     }
 
     internal static GameObject Lantern(GameObject item,Transform socket)
@@ -83,7 +48,22 @@ internal static class MountVisual
         model.transform.localPosition = Vector3.zero;
         model.transform.localRotation = Quaternion.identity;
         var bounds = BoundsIn(model,group.transform);
-        model.transform.localPosition -= new Vector3(bounds.center.x,bounds.max.y+.20f,bounds.center.z);
+        // Work in the socket's vertical frame. Transfer the signed up direction
+        // from a matching *placed* asset without copying the wall or bracket.
+        Vector3 up = PlacedUp(model,group.transform,fixture);
+        if (up.sqrMagnitude < .5f) up=PlacedUp(model,group.transform,prop);
+        if (up.sqrMagnitude < .5f)
+        {
+            var extent=bounds.size;
+            int axis=LanternFit.Axis(extent.x,extent.y,extent.z);
+            up=axis==2 ? Vector3.back : axis==0 ? Vector3.right : Vector3.up;
+        }
+        model.transform.localRotation=Quaternion.FromToRotation(up,Vector3.up);
+        bounds=BoundsIn(model,group.transform);
+        var size=bounds.size;
+        model.transform.localScale*=LanternFit.Scale(size.x,size.y,size.z);
+        bounds=BoundsIn(model,group.transform);
+        model.transform.localPosition -= new Vector3(bounds.center.x,bounds.max.y+LanternFit.Drop,bounds.center.z);
         MakeChain(group.transform);
         LightMaterials(model,prop,fixture);
         var point = PointLight(model);
@@ -93,7 +73,7 @@ internal static class MountVisual
             if (donor != null)
             {
                 var light = CopyArt(donor.gameObject,group.transform);
-                light.transform.localPosition = Vector3.up*(-.20f - bounds.size.y*.5f);
+                light.transform.localPosition = Vector3.up*(-LanternFit.Drop - bounds.size.y*.5f);
                 point = light.GetComponent<Light>();
             }
         }
@@ -118,6 +98,32 @@ internal static class MountVisual
         group.SetActive(true);
         return group;
     }
+    private static Vector3 PlacedUp(GameObject model,Transform root,GameObject donor)
+    {
+        if (donor==null) return Vector3.zero;
+        var parts=donor.GetComponentsInChildren<MeshFilter>(true);
+        float largest=0;
+        Vector3 up=Vector3.zero;
+        foreach (var visible in model.GetComponentsInChildren<MeshFilter>(true))
+        {
+            var mesh=visible.sharedMesh;
+            if (mesh==null || mesh.bounds.size.sqrMagnitude<=largest) continue;
+            foreach (var part in parts)
+            {
+                if (part.sharedMesh!=mesh) continue;
+                var local=part.transform.InverseTransformDirection(donor.transform.up);
+                var candidate=root.InverseTransformDirection(visible.transform.TransformDirection(local));
+                var size=BoundsIn(model,root).size;
+                var axis=LanternFit.Axis(size.x,size.y,size.z);
+                if (Mathf.Abs(candidate[axis])<.90f) continue;
+                largest=mesh.bounds.size.sqrMagnitude;
+                up=candidate.normalized;
+                break;
+            }
+        }
+        return up;
+    }
+
     private static Light PointLight(GameObject prefab)
     {
         if (prefab != null)
@@ -176,21 +182,21 @@ internal static class MountVisual
         }
         if (chain == null)
         {
-            const int steps=14, sides=5;
+            const int steps=16, sides=6;
             var vertices=new List<Vector3>(); var triangles=new List<int>();
-            for (int link=0;link<3;link++)
+            for (int link=0;link<LanternFit.Links;link++)
             {
                 int start=vertices.Count;
                 var turn=Quaternion.Euler(0f,90f*link,0f);
                 for (int i=0;i<steps;i++)
                 {
                     float a=i*2*Mathf.PI/steps;
-                    var center=new Vector3(.035f*Mathf.Cos(a),.054f*Mathf.Sin(a),0f);
-                    var side=new Vector3(Mathf.Cos(a)/.035f,Mathf.Sin(a)/.054f,0f).normalized;
+                    var center=new Vector3(.042f*Mathf.Cos(a),.059f*Mathf.Sin(a),0f);
+                    var side=new Vector3(Mathf.Cos(a)/.042f,Mathf.Sin(a)/.059f,0f).normalized;
                     for (int j=0;j<sides;j++)
                     {
                         float b=j*2*Mathf.PI/sides;
-                        vertices.Add(turn*(center+.009f*(side*Mathf.Cos(b)+Vector3.forward*Mathf.Sin(b)))-Vector3.up*(link*.075f+.012f));
+                        vertices.Add(turn*(center+.012f*(side*Mathf.Cos(b)+Vector3.forward*Mathf.Sin(b)))-Vector3.up*(link*LanternFit.Pitch+.012f));
                         int p=start+i*sides+j, q=start+((i+1)%steps)*sides+j;
                         int p1=start+i*sides+(j+1)%sides, q1=start+((i+1)%steps)*sides+(j+1)%sides;
                         triangles.AddRange(new[]{p,q,q1,p,q1,p1});
@@ -207,6 +213,6 @@ internal static class MountVisual
     internal static void Dispose()
     {
         if (chain!=null) Object.Destroy(chain);
-        chain=null; iron=null; hasWallFrame=lightWarning=false; wallRotation=Quaternion.identity;
+        chain=null; iron=null; lightWarning=false;
     }
 }

@@ -18,13 +18,12 @@ public sealed class BoneSpirePlugin : BaseUnityPlugin
 {
 	public const string Guid = "greypoint.bonespire";
 
-	public const string Version = "0.1.9";
+	public const string Version = "0.1.11";
 
 	public const string GreaterName = "gp_bonespire_greater";
 
 	public const string LesserName = "gp_bonespire_lesser";
 
-	public const string TrophyName = "gp_bonespire_lesser_trophy";
 	internal static ManualLogSource Log;
 
 	internal static string AssetDirectory;
@@ -45,7 +44,8 @@ public sealed class BoneSpirePlugin : BaseUnityPlugin
 			_harmony = new Harmony("greypoint.bonespire");
 			_harmony.PatchAll(typeof(BoneSpirePlugin).Assembly);
 			PrefabManager.OnVanillaPrefabsAvailable += Register;
-			Log.LogInfo("Bone Spire 0.1.9: hooks installed; waiting for vanilla prefabs");
+            Application.logMessageReceived += RendererAudit.Observe;
+			Log.LogInfo("Bone Spire 0.1.11: hooks installed; waiting for vanilla prefabs");
 		}
 		catch (Exception ex)
 		{
@@ -54,11 +54,12 @@ public sealed class BoneSpirePlugin : BaseUnityPlugin
 		}
 	}
 
-	private void Update() => BoneMesh.AdvanceLoading();
+	private void Update() { RendererAudit.Report(); BoneMesh.AdvanceLoading(); }
 
 	private void OnDestroy()
 	{
 		PrefabManager.OnVanillaPrefabsAvailable -= Register;
+        Application.logMessageReceived -= RendererAudit.Observe;
 		_harmony?.UnpatchSelf();
 		_config?.Dispose();
 		SpireAtmosphere.Reset();
@@ -82,18 +83,19 @@ public sealed class BoneSpirePlugin : BaseUnityPlugin
 	private void Register()
 	{
 		PrefabManager.OnVanillaPrefabsAvailable -= Register;
+        Application.logMessageReceived -= RendererAudit.Observe;
         var registered = new System.Collections.Generic.List<CustomPiece>();
         try
         {
             Palette = BoneMesh.BuildPalette();
-            foreach (var piece in new[] { CreatePiece(true), CreatePiece(false), CreatePiece(false, true) })
+            foreach (var piece in new[] { CreatePiece(true), CreatePiece(false) })
             {
                 if (!piece.IsValid() || !PieceManager.Instance.AddPiece(piece))
                     throw new InvalidOperationException("Failed to register " + piece.PiecePrefab.name);
                 registered.Add(piece);
             }
             gameObject.AddComponent<SpireCoverage>();
-            Log.LogInfo("Registered all three Bone Spires.");
+            Log.LogInfo("Registered Greater and Lesser Bone Spires.");
         }
         catch (Exception ex)
         {
@@ -102,14 +104,13 @@ public sealed class BoneSpirePlugin : BaseUnityPlugin
         }
     }
 
-    private static CustomPiece CreatePiece(bool greater, bool trophy = false)
+    private static CustomPiece CreatePiece(bool greater)
     {
-        string text = greater ? GreaterName : trophy ? TrophyName : LesserName;
-        string text2 = greater ? "Greater Bone Spire" : trophy ? "Lesser Trophy Spire" : "Lesser Bone Spire";
+        string text = greater ? GreaterName : LesserName;
+        string text2 = greater ? "Greater Bone Spire" : "Lesser Bone Spire";
 		PieceConfig pieceConfig = new PieceConfig();
 		pieceConfig.Name = text2;
 		pieceConfig.Description = greater ? "Store Bone Fragments to expand protection against hostile spawns." :
-            trophy ? "Mount a trophy and extend the protection of nearby Greater Spires." :
             "Store Bone Fragments to extend the protection of nearby Greater Spires.";
 		pieceConfig.PieceTable = "Hammer";
 		pieceConfig.Category = "Misc";
@@ -189,7 +190,7 @@ public sealed class BoneSpirePlugin : BaseUnityPlugin
 		}
 		else
 		{
-			growingBody = AddBox(gameObject, 0f, trophy ? 8f : 4f, 0.68f);
+			growingBody = AddBox(gameObject, 0f, 4f, 0.68f);
 		}
 		Transform transform = new GameObject("BS_CoreWood").transform;
 		transform.SetParent(piecePrefab.transform, worldPositionStays: false);
@@ -202,30 +203,21 @@ public sealed class BoneSpirePlugin : BaseUnityPlugin
 		else
 		{
 			array = NativeTimber.BuildLesser(transform);
-			if (trophy) NativeTimber.Show(array[0], true);
 		}
 		Transform transform2 = BoneMesh.Create(greater ? "greater.bsm" : "lesser.bsm", piecePrefab.transform);
 		BoneMesh.SetModel(transform2, greater, 0, 0);
 		SpireBehaviour spireBehaviour = piecePrefab.AddComponent<SpireBehaviour>();
 		spireBehaviour.IsGreater = greater;
-		spireBehaviour.IsTrophy = trophy;
 		spireBehaviour.VisualRoot = transform2;
 		spireBehaviour.GrowingBody = growingBody;
 		spireBehaviour.UpperPost = ((array != null) ? array[0] : null);
 		spireBehaviour.TopPost = ((array != null) ? array[1] : null);
-        if (greater || trophy)
+        if (greater)
         {
-            if (trophy) sockets = TrophyHalo.Build(spireBehaviour);
             var mounts = piecePrefab.AddComponent<SpireMounts>();
-            mounts.Trophy = trophy;
             mounts.Sockets = sockets;
-            if (trophy && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
-            {
-                var skull = PrefabManager.Instance.GetPrefab("TrophySkeleton");
-                if (skull != null) mounts.EmptySkull = MountVisual.Trophy(skull, skull.GetComponent<ItemDrop>().m_itemData, sockets[0]);
-            }
         }
-        SpireThumbnail.Apply(piecePrefab, greater ? "greater" : trophy ? "trophy" : "lesser");
+        SpireThumbnail.Apply(piecePrefab, greater ? "greater" : "lesser");
 		return customPiece;
 	}
 

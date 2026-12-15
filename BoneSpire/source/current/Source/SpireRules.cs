@@ -16,12 +16,6 @@ public static class SpireRules
     public static float LinkRadius => Protection.Link;
     public static float SatelliteBonus => Protection.LesserMax;
 
-    internal static int OrnamentStage(float coveredHeight, float mountHeight)
-    {
-        double amount = coveredHeight - (mountHeight - .1f);
-        return amount <= 0 ? 0 : (int)Math.Min(5, Math.Ceiling(amount * 2d));
-    }
-
     public static int Width(bool greater) => greater ? GreaterWidth : LesserWidth;
     public static int Rows(bool greater) => greater ? GreaterHeight : LesserRows;
 

@@ -42,28 +42,27 @@ var outside=new GameObject("second client").Add<Player>();outside.transform.posi
 Check(Frame(clear)==clear,"Independent viewer");Player.m_localPlayer=player;
 Check(Frame(rain)==dark,"First viewer sees its own preset");SpireAtmosphere.Unregister(second);Check(Frame(rain)==rain,"Last Greater unloads");
 
-var boss=ObjectDB.instance.Create("TrophySeekerQueen",true);var lamp=ObjectDB.instance.Create("Lantern");var wood=ObjectDB.instance.Create("Wood");
+var lamp=ObjectDB.instance.Create("Lantern");var wood=ObjectDB.instance.Create("Wood");
 ItemDrop.ItemData Give(GameObject source)
 {
     var item=source.GetComponent<ItemDrop>().m_itemData.Clone();
     item.m_stack=2;item.m_quality=3;item.m_variant=7;item.m_durability=37;
     item.m_customData["marker"]="original";player.inventory.GetAllItems().Add(item);return item;
 }
-(SpireMounts m,ZNetView v,Container c) Make(bool trophy,ZDO state,long id)
+(SpireMounts m,ZNetView v,Container c) Make(ZDO state,long id)
 {
-    var go=new GameObject("spire");go.Add<SpireBehaviour>().IsGreater=!trophy;
+    var go=new GameObject("spire");go.Add<SpireBehaviour>().IsGreater=true;
     var view=go.Add<ZNetView>();view.peer=id;view.state=state;
-    var container=go.Add<Container>();var mounts=go.Add<SpireMounts>();mounts.Trophy=trophy;
-    mounts.Sockets=(trophy?new[] {new Vector3(0,5.65f,.265f)}:new[]{new Vector3(0,4,1),new Vector3(1,8,0),new Vector3(0,12,-1),new Vector3(-1,16,0)})
-        .Select((p,i)=>new Transform{name=(trophy?"trophy":"beam")+i,position=p}).ToArray();
-    if(trophy)mounts.EmptySkull=new("skull");Call(mounts,"Start");return(mounts,view,container);
+    var container=go.Add<Container>();var mounts=go.Add<SpireMounts>();
+    mounts.Sockets=(new[]{new Vector3(0,4,1),new Vector3(1,8,0),new Vector3(0,12,-1),new Vector3(-1,16,0)})
+        .Select((p,i)=>new Transform{name="beam"+i,position=p}).ToArray();
+    Call(mounts,"Start");return(mounts,view,container);
 }
-foreach(bool trophy in new[]{true,false})
 {
     ItemDrop.drops.Clear();
     player.transform.position=new(0,0,2);
-    var state=new ZDO();var owner=Make(trophy,state,1);var peer=Make(trophy,state,2);
-    var item=Give(trophy?boss:lamp);var wrong=Give(wood);int count=item.m_stack;
+    var state=new ZDO();var owner=Make(state,1);var peer=Make(state,2);
+    var item=Give(lamp);var wrong=Give(wood);int count=item.m_stack;
     Check(!peer.m.Offer(player,wrong) && wrong.m_stack==2,"Wrong item unaffected");
     PrivateArea.allow=false;peer.m.Offer(player,item);PrivateArea.allow=true;
     SpireAccess.reach=false;peer.m.Offer(player,item);SpireAccess.reach=true;
@@ -73,12 +72,10 @@ foreach(bool trophy in new[]{true,false})
     Check(item.m_stack==count && state.owner==2,"Ownership received before spending");
     Call(peer.m,"Update");
     Check(item.m_stack==count-1,"Only one item consumed");
-    Check(peer.m.Hover().Contains(trophy?boss.name:"1/4"),"Correct occupancy and name");
-    if(trophy)Check(!peer.m.EmptySkull.active,"Mount replaces skull");
+    Check(peer.m.Hover().Contains("1/4"),"Correct occupancy and name");
     peer.m.Offer(player,item);Check(item.m_stack==count-1,"Duplicate offer cannot spend twice");
-    var restored=Make(trophy,state,2);Call(restored.m,"Update");
-    Check(restored.m.Hover().Contains(trophy?boss.name:"1/4"),"Fresh client restores serialized state");
-    if(!trophy)
+    var restored=Make(state,2);Call(restored.m,"Update");
+    Check(restored.m.Hover().Contains("1/4"),"Fresh client restores serialized state");
     {
         player.transform.position=new(2,0,0);
         var secondLantern=Give(lamp);restored.m.Offer(player,secondLantern);
@@ -89,12 +86,12 @@ foreach(bool trophy in new[]{true,false})
     Check(!restored.m.Take(player),"Duplicate removal ignored");
     Check(ItemDrop.drops.Count==1 && ItemDrop.drops[0].m_quality==3 && ItemDrop.drops[0].m_variant==7 &&
         ItemDrop.drops[0].m_customData["marker"]=="original" && ItemDrop.drops[0].m_stack==1,"Original item metadata returned once");
-    Call(restored.m,"Update");if(trophy)Check(restored.m.EmptySkull.active,"Skull restored");
+    Call(restored.m,"Update");
     restored.m.Offer(player,item);owner.m.DropAll();
     Check(ItemDrop.drops.Count==1,"Non-owner destruction cannot drop");
     restored.m.DropAll();restored.m.DropAll();
-    Check(ItemDrop.drops.Count==(trophy?2:3),"Destruction returns each attachment once");
-    var late=Make(trophy,new ZDO{owner=8},3);var pending=Give(trophy?boss:lamp);
+    Check(ItemDrop.drops.Count==3,"Destruction returns each attachment once");
+    var late=Make(new ZDO{owner=8},3);var pending=Give(lamp);
     late.m.Offer(player,pending);Time.unscaledTime+=4;Call(late.m,"Update");late.v.state.owner=3;Call(late.m,"Update");
     Check(pending.m_stack==2 && late.v.state.strings.Count==0,"Expired ownership request does not consume");
 }

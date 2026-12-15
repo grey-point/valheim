@@ -28,7 +28,6 @@ internal static class SpawnProtection
 
 	private static readonly int GreaterHash = "gp_bonespire_greater".GetStableHashCode();
 
-	private static readonly int TrophyHash = "gp_bonespire_lesser_trophy".GetStableHashCode();
 	private static readonly int LesserHash = "gp_bonespire_lesser".GetStableHashCode();
 
 	private static readonly List<Zone> Zones = new List<Zone>();
@@ -108,7 +107,7 @@ internal static class SpawnProtection
 						Position = value.GetPosition()
 					});
 				}
-				else if (prefab == LesserHash || prefab == TrophyHash)
+				else if (prefab == LesserHash)
 				{
 					float num = SpireRules.LesserBonus(value.GetInt(SpireBehaviour.CountKey), SpireRules.Capacity(greater: false, StorageRules.BoneStackSize()));
 					if (num > 0f)

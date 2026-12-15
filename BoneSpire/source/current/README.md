@@ -6,17 +6,12 @@ Raise Core Wood monuments that fill with bones as you deposit Bone Fragments. Ea
 | --- | --- | --- | --- |
 | Greater Bone Spire | 28 Core Wood | 6 × 3 slots, 900 fragments | 10m radius when empty, 100m when full, plus linked Lesser contributions |
 | Lesser Bone Spire | 3 Core Wood | 2 × 2 slots, 200 fragments | Up to 5m for each Greater within 100m |
-| Lesser Trophy Spire | 3 Core Wood | 2 × 2 slots, 200 fragments | Contributes on the same terms as the Lesser Bone Spire |
 
 The capacities above assume the standard stack of 50. Aim at a nearby surface of a spire and use it to open its bone inventory.
 
-## Trophies and lanterns
+## Lanterns
 
-The Lesser Trophy Spire has a skull mount. The arrow on its Hammer preview shows which way a trophy will face. As the shaft fills, a wreath and eight rope-bound bundles of long bones grow around the mount.
-
-Aim at the spire from ground level and use a trophy from your hotbar to mount it. Any trophy fits the slot and keeps its own scale. Hold the alternate placement key and press Use to take it down. The trophy drops at your feet and the skull returns. A mounted trophy stays in place when you withdraw bones.
-
-Each projecting beam on the Greater can hold one Dvergr Lantern. Stand on the side of the desired beam and aim at the spire. The prompt identifies the post and shows how many are occupied. Use a Dvergr Lantern from your hotbar to hang it, or hold the alternate placement key and press Use to take it down. Dismantling or destroying a spire drops its contents and attachments.
+Each of the four projecting beams on a Greater Bone Spire can hold one Dvergr Lantern. Stand on the side of the desired beam and aim at the spire. The prompt identifies the post and shows how many are occupied. Use a Dvergr Lantern from your hotbar to hang it, or hold the alternate placement key and press Use to take it down. Dismantling or destroying a spire drops its contents and attachments.
 
 ## Protection and atmosphere
 
@@ -44,5 +39,7 @@ Settings are in `BepInEx/config/greypoint.bonespire.cfg`. The server distributes
 | Atmosphere | NightAtmospherePreset | Darklands_dark |
 
 ## Existing worlds
+
+Back up your world before upgrading. If you built the retired third spire in an earlier version, recover its mounted item, empty it and dismantle it in that version before updating.
 
 Spire inventories from older versions can temporarily have extra rows. Withdraw excess stacks to return to the normal grid and resume deposits. Empty and dismantle placed spires before removing the mod from a world you intend to keep.

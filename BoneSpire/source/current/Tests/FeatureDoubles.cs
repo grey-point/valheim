@@ -69,16 +69,17 @@ public class ZPackage
 {
     internal string json="";
     public ZPackage() {}
+    public ZPackage(byte[] data)=>json=Encoding.UTF8.GetString(data);
+    public byte[] GetArray()=>Encoding.UTF8.GetBytes(json);
     public ZPackage(string encoded)=>json=Encoding.UTF8.GetString(Convert.FromBase64String(encoded));
     public string GetBase64()=>Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
 }
 public class ItemDrop:Component
 {
     public ItemData m_itemData;
-    public class Shared {public string m_name="";public ItemData.ItemType m_itemType;public int m_maxStackSize=50;}
+    public class Shared {public string m_name="";public int m_maxStackSize=50;}
     public class ItemData
     {
-        public enum ItemType {Other,Trophy}
         public int m_stack=1,m_quality=1,m_variant;public float m_durability;public bool m_equipped;
         public Vector2i m_gridPos;
         public GameObject m_dropPrefab;public Shared m_shared=new();public Dictionary<string,string> m_customData=new();
@@ -95,9 +96,10 @@ public class Inventory
     public Inventory(string name,object background,int width,int height){m_width=width;m_height=height;}
     public int GetWidth()=>m_width;
     public int GetHeight()=>m_height;
+    public ItemDrop.ItemData GetItemAt(int x,int y)=>GetAllItems().Find(i=>i.m_gridPos.x==x && i.m_gridPos.y==y);
     public List<ItemDrop.ItemData> GetAllItems()=>items;
     public bool ContainsItem(ItemDrop.ItemData it)=>items.Contains(it);
-    public void RemoveOneItem(ItemDrop.ItemData item){if(!items.Contains(item))throw new Exception("Missing");if(--item.m_stack==0)items.Remove(item);}
+    public bool RemoveOneItem(ItemDrop.ItemData item){if(!items.Contains(item))throw new Exception("Missing");if(--item.m_stack==0)items.Remove(item);return true;}
     public void RemoveAll()=>items.Clear();
     public void MoveItemToThis(Inventory i,ItemDrop.ItemData v) {}
     public bool MoveItemToThis(Inventory i,ItemDrop.ItemData v,int n,int x,int y)=>true;
@@ -132,10 +134,10 @@ public class ObjectDB
 {
     public static ObjectDB instance=new();public Dictionary<string,GameObject> all=new();
     public GameObject GetItemPrefab(string name)=>all.GetValueOrDefault(name);
-    public GameObject Create(string name,bool trophy=false)
+    public GameObject Create(string name)
     {
         var go=new GameObject(name);all[name]=go;
-        go.Add<ItemDrop>().m_itemData=new ItemDrop.ItemData {m_dropPrefab=go,m_shared=new() {m_name=name,m_itemType=trophy?ItemDrop.ItemData.ItemType.Trophy:ItemDrop.ItemData.ItemType.Other}};
+        go.Add<ItemDrop>().m_itemData=new ItemDrop.ItemData {m_dropPrefab=go,m_shared=new() {m_name=name}};
         return go;
     }
 }
@@ -146,6 +148,8 @@ public class ZDO
     public string GetString(int key,string fallback="")=>strings.GetValueOrDefault(key,fallback);
     public int GetInt(int key)=>ints.GetValueOrDefault(key,0);
     public float GetFloat(int key,float fallback)=>floats.GetValueOrDefault(key,fallback);
+    public void Set(int key,byte[] data)=>Set(key,Convert.ToBase64String(data));
+    public byte[] GetByteArray(int key)=>strings.ContainsKey(key)?Convert.FromBase64String(strings[key]):null;
     public void Set(int key,string value){strings[key]=value;DataRevision++;}
     public void Set(int key,int value){ints[key]=value;DataRevision++;}
     public void Set(int key,float value){floats[key]=value;DataRevision++;}
@@ -176,7 +180,6 @@ namespace GreyPoint.BoneSpire
     internal static class SpireAccess {internal static bool reach=true;internal static bool CanAimAt(SpireBehaviour s,Humanoid h)=>reach;}
     internal static class MountVisual
     {
-        internal static GameObject Trophy(GameObject p,ItemDrop.ItemData d,Transform t)=>new(p.name);
         internal static GameObject Lantern(GameObject p,Transform t)=>new(p.name);
     }
     public static class BoneSpirePlugin {public static Logger Log=new();public class Logger {public HashSet<string> warnings=new();public void LogWarning(string s)=>warnings.Add(s);}}

@@ -49,13 +49,17 @@ if(loads.Count!=2)errors.Add("Review changed Inventory.Load overloads");
 var zdos=game.MainModule.Types.Single(t=>t.Name=="ZDOMan").Fields.SingleOrDefault(f=>f.Name=="m_objectsByID");
 if(zdos?.FieldType.FullName!="System.Collections.Generic.Dictionary`2<ZDOID,ZDO>")errors.Add("ZDO index reflection contract changed");
 if(mod.MainModule.AssemblyReferences.Any(r=>r.Name=="Assembly-CSharp"))errors.Add("Obsolete assembly reference");
-if(mod.Name.Version!=new Version(0,1,9,0))errors.Add("Unexpected assembly version");
+if(mod.Name.Version!=new Version(0,1,11,0))errors.Add("Unexpected assembly version");
 foreach(string field in new[]{"m_width","m_height"})
  if(inventory.Fields.SingleOrDefault(f=>f.Name==field)?.FieldType.FullName!="System.Int32")errors.Add("Inventory resize reflection contract changed: "+field);
 var gui = game.MainModule.Types.Single(t => t.Name == "InventoryGui");
 if (gui.Fields.SingleOrDefault(f => f.Name == "m_currentContainer")?.FieldType.Name != "Container" ||
     gui.Fields.SingleOrDefault(f => f.Name == "m_autoCloseDistance")?.FieldType.FullName != "System.Single")
     errors.Add("Inventory distance field contract changed");
+var registration=mod.MainModule.Types.Single(t=>t.Name=="BoneSpirePlugin").Methods.Single(m=>m.Name=="Register");
+if(registration.Body.Instructions.Count(i=>i.Operand is MethodReference r && r.Name=="CreatePiece")!=2)
+    errors.Add("Expected exactly two build pieces");
+if(game.MainModule.Types.Single(t=>t.Name=="WearNTear").Fields.SingleOrDefault(f=>f.Name=="m_renderers")?.FieldType.FullName!="System.Collections.Generic.List`1<UnityEngine.Renderer>")errors.Add("Renderer list changed");
 var piece=mod.MainModule.Types.Single(t=>t.Name=="BoneSpirePlugin").Methods.Single(m=>m.Name=="CreatePiece");
 if (piece.Body.Instructions.Count(i=>i.Operand is MethodReference r && r.Name=="AddRequirement") != 1 ||
     !piece.Body.Instructions.Any(i=>i.Operand is string s && s=="RoundLog"))

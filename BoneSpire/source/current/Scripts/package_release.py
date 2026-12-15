@@ -10,9 +10,9 @@ from tempfile import NamedTemporaryFile
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-MENU_ICONS = ("greater-icon.png", "lesser-icon.png", "trophy-icon.png")
+MENU_ICONS = ("greater-icon.png", "lesser-icon.png")
 ASSETS = [f"{model}{detail}.bsm" for model in ("greater", "lesser", "lesser_v1", "lesser_v2")
-          for detail in ("", "_lod1", "_lod2")] + ["trophy-halo.bsm"] + list(MENU_ICONS)
+          for detail in ("", "_lod1", "_lod2")] + list(MENU_ICONS)
 PUBLIC_FILES = ("manifest.json", "README.md", "CHANGELOG.md", "icon.png")
 
 
@@ -60,14 +60,14 @@ def main():
     release.update({base + n: path for n, path in assets.items()})
     source = {**public, **assets}
     for name in ("BoneSpire.csproj", "packages.lock.json", "build.ps1", "BUILDING.md",
-                 "Scripts/package_release.py", "Scripts/build_ornament.py", "Scripts/render_trophy_icon.py", "Artwork/thunderstore-icon.png"):
+                 "Scripts/package_release.py", "Scripts/carve.py", "Scripts/common.py", "Scripts/crown.py", "Artwork/thunderstore-icon.png"):
         source[name] = ROOT / name
     for folder, pattern in (("Source", "*.cs"), ("Tests", "*.cs"), ("Tests", "*.csproj"), ("Tests/Diagnostics", "*.py"), ("Tests/Diagnostics", "*.md")):
         for path in (ROOT / folder).glob(pattern):
             if not path.name.startswith("."):
                 source[path.relative_to(ROOT).as_posix()] = path
     project = f"BoneSpire_{version}"
-    archive(out / (project + "_Thunderstore.zip"), release)
+    archive(out / (project + ".zip"), release)
     archive(out / (project + "_Source.zip"), {project + "/" + n: path for n, path in source.items()})
 
 

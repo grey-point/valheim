@@ -63,6 +63,17 @@ drop.m_itemData.m_shared.m_maxStackSize=100;
 Check(normalSpire.Capacity==400 && SpireRules.Capacity(true,100)==1800, "Modified stack size supported");
 StorageRules.Untrack(normal);
 Check(StorageRules.Allows(normal,Item(0,0,1,false),1), "Vanilla inventory unaffected");
+{
+ var origin=new Inventory(2,2);var pack=new Inventory(5,2);
+ StorageRules.Track(origin,new SpireBehaviour());
+ var stack=Item(0,0);origin.Items.Add(stack);pack.Items.Add(Item(1,0,2,false));
+ var hook=typeof(BoneInventoryDropPatch).GetMethod("Prefix",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic);
+ bool Allow(Inventory from,int x)=>(bool)hook.Invoke(null,new object[]{new InventoryGrid{Target=pack},from,stack,50,new Vector2i(x,0),false});
+ Check(!Allow(origin,1),"Block reverse swaps onto wood");
+ Check(Allow(origin,2),"Permit withdrawal into a free slot");
+ Check(Allow(new Inventory(2,2),1),"Vanilla containers unaffected");
+ Check(origin.Items.Single()==stack && stack.m_stack==50 && pack.Items.Single().m_stack==2,"No stack loss");
+}
 Console.WriteLine($"PASS {checks} storage checks.");
 
 namespace UnityEngine
@@ -85,7 +96,8 @@ public class Inventory
 {
  private int m_width,m_height;public List<ItemDrop.ItemData> Items=new();public Action m_onChanged;
  public Inventory(int w,int h){m_width=w;m_height=h;}public int GetWidth()=>m_width;public int GetHeight()=>m_height;
- public List<ItemDrop.ItemData> GetAllItems()=>Items;public bool ContainsItem(ItemDrop.ItemData item)=>Items.Contains(item);
+ public ItemDrop.ItemData GetItemAt(int x,int y)=>GetAllItems().Find(i=>i.m_gridPos.x==x && i.m_gridPos.y==y);
+    public List<ItemDrop.ItemData> GetAllItems()=>Items;public bool ContainsItem(ItemDrop.ItemData item)=>Items.Contains(item);
  public bool MoveItemToThis(Inventory source,ItemDrop.ItemData item)=>true;
  public bool MoveItemToThis(Inventory source,ItemDrop.ItemData item,int amount,int x,int y)=>true;
  public void Load(){}
@@ -94,6 +106,6 @@ public class Container:Component{Inventory inv;public Container(Inventory i){inv
 public class ZNetView:Component{public bool IsValid()=>true;public bool IsOwner()=>true;}
 public class ObjectDB{public static ObjectDB instance;public GameObject Bone;public GameObject GetItemPrefab(string name)=>Bone;}
 public static class Utils{public static string GetPrefabName(GameObject obj)=>obj.name;}
-public class InventoryGrid{public Inventory GetInventory()=>null;public bool DropItem(Inventory inv,ItemDrop.ItemData item,int amount,Vector2i pos)=>true;}
+public class InventoryGrid{public Inventory Target;public Inventory GetInventory()=>Target;public bool DropItem(Inventory inv,ItemDrop.ItemData item,int amount,Vector2i pos)=>true;}
 public class Player{public static Player m_localPlayer;public void Message(MessageHud.MessageType type,string message){}}
 public class MessageHud{public enum MessageType{Center}}

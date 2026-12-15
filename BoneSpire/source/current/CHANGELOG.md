@@ -1,11 +1,23 @@
 # Changelog
 
+## 0.1.11
+
+- Skulls now cover more of the Greater Bone Spire from the base to the crown.  The new arrangement uses fewer triangles at all viewing distances.
+- Dvergr Lanterns hang from longer chains beneath the four beams, with more space around each lantern.
+- Existing spires retain their stored Bone Fragments and mounted lanterns.
+
+## 0.1.10
+
+- The Hammer now offers only the Greater and Lesser Bone Spires.
+- Refined skulls, long bones and bindings while preserving existing growth stages and storage capacities.
+- Reduced close-up mesh complexity on the Greater Spire.
+- Prevented inventory swaps that could displace a stack when withdrawing bones.
+
 ## 0.1.9
 
-- Added the Lesser Trophy Spire. Mount any trophy at its native scale. A bound wreath and eight parallel bone bundles grow as the shaft fills.
 - Hang Dvergr Lanterns beneath the Greater’s four projecting beams. Attach and recover individual lanterns from ground level.
 - Added configurable local nighttime atmosphere around Greater Spires. Natural weather returns outside their range and at dawn.
-- The Greater now costs 28 Core Wood. Both Lesser variants cost 3 Core Wood. Increased Lesser shaft lashing thickness by 50%.
+- The Greater now costs 28 Core Wood. The Lesser costs 3 Core Wood. Increased Lesser shaft lashing thickness by 50%.
 - Added configurable protection radii, Lesser contributions, and linking distance. Boars, deer, necks, and hares may spawn naturally in protected areas. Raid attackers remain subject to suppression.
 - Simplified spire hover text, switched Hammer thumbnails to bundled images, reduced mesh loading work when changing detail levels, and refreshed saved contents before destruction.
 

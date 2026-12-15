@@ -57,22 +57,6 @@ public static class BoneMesh
         (greater ? "greater" : variant > 0 ? "lesser_v" + Math.Min(variant,2) : "lesser") +
         (detail == 0 ? "" : detail == 1 ? "_lod1" : "_lod2") + ".bsm";
 
-    internal static float CoveringTop(int variant,int stage)
-    {
-        float top=0;
-        foreach (var part in Get(Filename(false,0,variant)))
-            if (part.Kind == 2 && part.Tier <= stage) top=Mathf.Max(top,part.Mesh.bounds.max.y);
-        return top;
-    }
-    internal static void SetOrnament(Transform root,int stage)
-    {
-        foreach (var part in Get("trophy-halo.bsm"))
-        {
-            bool show = part.Kind == 1 && part.Tier > 0 ? part.Tier == stage : part.Tier <= stage;
-            root.Find(PartName(part)).GetComponent<MeshFilter>().sharedMesh = show ? part.Mesh : Empty;
-        }
-    }
-
     internal static bool Ready(bool greater,int detail,int variant)
     {
         if (detail == 0 || detail == 3) return true;
@@ -253,8 +237,6 @@ public static class BoneMesh
         Pending.Clear(); Scheduled.Clear();
         decode?.ContinueWith(t => { var ignored=t.Exception; },System.Threading.Tasks.TaskContinuationOptions.OnlyOnFaulted);
         ClearPending();
-        if (TrophyHalo.ArrowMesh != null) UnityEngine.Object.Destroy(TrophyHalo.ArrowMesh);
-        TrophyHalo.ArrowMesh=null;
 		foreach (List<Part> value in Cache.Values)
 		{
 			foreach (Part item in value)

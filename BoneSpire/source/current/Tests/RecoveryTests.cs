@@ -5,7 +5,7 @@ int checks=0,scenes=0;
 void Check(bool ok,string label){if(!ok)throw new Exception(label);checks++;}
 var prefix=typeof(SpireDestructionPatch).GetMethod("Prefix",BindingFlags.Static|BindingFlags.NonPublic);
 var bone=ObjectDB.instance.Create("BoneFragments");var wood=ObjectDB.instance.Create("Wood");
-foreach (var kind in new[] {"Greater","Lesser","Trophy"})
+foreach (var kind in new[] {"Greater","Lesser"})
 foreach (var fill in new[] {"empty","partial","full","overflow","mixed legacy"})
 foreach (bool dismantle in new[] {true,false})
 {

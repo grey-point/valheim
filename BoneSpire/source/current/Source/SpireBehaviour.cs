@@ -6,8 +6,6 @@ namespace GreyPoint.BoneSpire;
 public sealed class SpireBehaviour : MonoBehaviour
 {
 	public bool IsGreater;
-    public bool IsTrophy;
-    public TrophyHalo Halo;
     private SpireMounts mounts;
 
 	public Transform VisualRoot;
@@ -66,8 +64,8 @@ public sealed class SpireBehaviour : MonoBehaviour
 		_container = GetComponent<Container>();
 		if (!(_view == null) && _view.IsValid() && !(_container == null))
 		{
+            RendererAudit.Inspect(this);
 			if (IsGreater) SpireAtmosphere.Register(this);
-            if (Halo != null) Halo.Placed();
 			Vector3 position = base.transform.position;
 			int num = (Mathf.RoundToInt(position.x * 10f) * 73856093) ^ (Mathf.RoundToInt(position.z * 10f) * 19349663);
 			_variant = (int)((!IsGreater) ? ((uint)num % 3u) : 0);
@@ -131,7 +129,6 @@ public sealed class SpireBehaviour : MonoBehaviour
                 if (ready || _detail == 3)
                 {
                     _detail = ready ? num2 : 0;
-                    if (Halo != null) Halo.SetDetail(_detail);
                     BoneMesh.SetModel(VisualRoot,IsGreater,Math.Max(0,_stage),_detail,_variant);
                 }
 			}
@@ -177,8 +174,7 @@ public sealed class SpireBehaviour : MonoBehaviour
 			BoneMesh.SetModel(VisualRoot, IsGreater, num2, Math.Max(0, _detail), _variant);
 			if (!IsGreater)
 			{
-				float num3 = Math.Max(IsTrophy ? 8f : 4f, SpireRules.LesserHeight(num2));
-                if (Halo != null) Halo.Grow(BoneMesh.CoveringTop(_variant, num2));
+				float num3 = SpireRules.LesserHeight(num2);
 				NativeTimber.Show(UpperPost, num3 > 4f);
 				NativeTimber.Show(TopPost, num3 > 8f);
 				if (GrowingBody != null)

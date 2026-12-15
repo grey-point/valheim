@@ -6,9 +6,7 @@ namespace GreyPoint.BoneSpire;
 
 public sealed class SpireMounts : MonoBehaviour
 {
-    public bool Trophy;
     public Transform[] Sockets;
-    public GameObject EmptySkull;
     private const string Request = "GP_BS_MountOwner_v1";
     private ZNetView view;
     private Container container;
@@ -48,7 +46,6 @@ public sealed class SpireMounts : MonoBehaviour
     private int VersionAt(int slot) => view.GetZDO().GetInt(versions[slot]);
     private int Nearest(Player player)
     {
-        if (Trophy) return 0;
         var local = transform.InverseTransformPoint(player.transform.position);
         local.y = 0f;
         int nearest = 0;
@@ -63,7 +60,7 @@ public sealed class SpireMounts : MonoBehaviour
         return nearest;
     }
     private bool Accepts(ItemDrop.ItemData item) => item?.m_dropPrefab != null && item.m_shared != null &&
-        (Trophy ? item.m_shared.m_itemType == ItemDrop.ItemData.ItemType.Trophy : Utils.GetPrefabName(item.m_dropPrefab) == "Lantern");
+        Utils.GetPrefabName(item.m_dropPrefab) == "Lantern";
 
     internal bool Offer(Humanoid user, ItemDrop.ItemData item)
     {
@@ -118,7 +115,7 @@ public sealed class SpireMounts : MonoBehaviour
             if (!Accepts(item) || item.m_stack <= 0 || !inventory.ContainsItem(item) || NameAt(slot).Length != 0) return;
             string payload = MountedItem.Pack(item);
             player.UnequipItem(item);
-            inventory.RemoveOneItem(item);
+            if (!inventory.RemoveOneItem(item)) return;
             SetState(slot,payload);
         }
         finally { changing = false; }
@@ -149,7 +146,7 @@ public sealed class SpireMounts : MonoBehaviour
             {
                 var direction = Sockets[i].position - transform.position;
                 direction.y = 0f;
-                try { Drop(i,transform.position + direction.normalized*(Trophy ? .6f : 2.7f) + Vector3.up*.6f); }
+                try { Drop(i,transform.position + direction.normalized*2.7f + Vector3.up*.6f); }
                 catch (Exception error) { BoneSpirePlugin.Log.LogWarning("Could not recover mounted item at " + Sockets[i].name + ": " + error.Message); }
             }
         }
@@ -180,11 +177,10 @@ public sealed class SpireMounts : MonoBehaviour
             if (visuals[i] != null) Destroy(visuals[i]);
             visuals[i] = null;
             string name = MountedItem.Name(payload);
-            if (Trophy && EmptySkull != null) EmptySkull.SetActive(name.Length == 0);
             if (name.Length == 0) continue;
             var item = MountedItem.Unpack(payload);
             if (item == null) continue;
-            visuals[i] = Trophy ? MountVisual.Trophy(item.m_dropPrefab,item,Sockets[i]) : MountVisual.Lantern(item.m_dropPrefab,Sockets[i]);
+            visuals[i] = MountVisual.Lantern(item.m_dropPrefab,Sockets[i]);
         }
     }
 
@@ -194,21 +190,12 @@ public sealed class SpireMounts : MonoBehaviour
         if (player == null || !Initialize()) return "";
         int slot = Nearest(player);
         string name = NameAt(slot), info = "";
-        if (!Trophy)
-        {
-            int occupied = 0;
-            for (int i=0; i<Sockets.Length; i++) if (NameAt(i).Length != 0) occupied++;
-            info = "\nLanterns: " + occupied + "/" + Sockets.Length + " posts occupied";
-        }
+        int occupied = 0;
+        for (int i=0; i<Sockets.Length; i++) if (NameAt(i).Length != 0) occupied++;
+        info = "\nLanterns: " + occupied + "/" + Sockets.Length + " posts occupied";
         if (!PrivateArea.CheckAccess(transform.position,0f,false)) return info;
-        if (Trophy && name.Length != 0)
-        {
-            var item = ObjectDB.instance.GetItemPrefab(name)?.GetComponent<ItemDrop>();
-            if (item != null) info += "\n" + Localization.instance.Localize(item.m_itemData.m_shared.m_name);
-        }
-        string action = name.Length != 0 ? "[$KEY_AltPlace + $KEY_Use] " + (Trophy ? "Remove trophy" : "Remove lantern") :
-            (Trophy ? "Use a trophy from your hotbar" : "Use a Dvergr lantern from your hotbar");
-        return info + "\n" + Localization.instance.Localize((Trophy ? "" : "Post " + (slot+1) + " · ") + action);
+        string action = name.Length != 0 ? "[$KEY_AltPlace + $KEY_Use] Remove lantern" : "Use a Dvergr lantern from your hotbar";
+        return info + "\n" + Localization.instance.Localize("Post " + (slot+1) + " · " + action);
     }
 }
 

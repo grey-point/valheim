@@ -8,7 +8,8 @@ public partial class Container
     private bool m_loading;
     public bool Loading=>m_loading;
     private uint m_lastRevision=uint.MaxValue;
-    private string m_lastDataString;
+    private bool m_inUse=false;
+    private void UpdateRows() => typeof(Inventory).GetField("m_height",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).SetValue(m_inventory,Math.Max(m_inventory.GetHeight(),m_inventory.GetAllItems().Select(i=>i.m_gridPos.y+1).DefaultIfEmpty().Max()));
     public GameObject m_destroyedLootPrefab;
     public Inventory GetInventory()=>m_inventory;
     public bool Load()
@@ -34,10 +35,12 @@ public partial class WearNTear:Component
     private void ClearCachedSupport() {}
 }
 public class InventoryGrid {public Inventory GetInventory()=>null; public bool DropItem(Inventory i,ItemDrop.ItemData v,int a,Vector2i p)=>true;}
-public class HitData {public enum HitType {CinderFire} public HitType m_hitType;}
+public struct ZDOID {public static ZDOID None=>default;}
+public class Attacker {public ZDOID GetZDOID()=>default;}
+public class HitData {public Attacker GetAttacker()=>null;public enum HitType {CinderFire} public HitType m_hitType;}
 public class Game {public static Game instance;public void RemoveCustomSpawnPoint(Vector3 p) {}}
 public class Bed:Component {public Vector3 GetSpawnPoint()=>default;}
 public static class Terminal {public static bool m_showTests=false;public static Dictionary<string,int> m_testList=new();public static void Log(string s) {}}
-public class EffectList {public void Create(Vector3 p,Quaternion r,Transform t) {}}
+public class EffectList {public void Create(Vector3 p,Quaternion r,Transform t,float a,int b,ZDOID c) {}}
 public class Piece:Component {public void DropResources(HitData hit) {}}
 public class ZNetScene {public static ZNetScene instance=new();public void Destroy(GameObject obj) {}}
