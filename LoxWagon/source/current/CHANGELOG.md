@@ -1,5 +1,11 @@
 # LoxWagon changelog
 
+## 0.12.0
+
+- Restored the plain timber and original wheel finish on both wagons.  Cargo tie-downs now use the same rope as the full cover.
+- Fitted the Nomad floor, steps and lower walls to the curved bed.  Rebuilt the sleeping platform, bedding, workbench and rolled hides.
+- Added a hanging pot and provisions.  The shelves fill as you load the wagon.
+
 ## 0.11.5
 
 - Fixed a texture loading error that prevented carved fittings and wheel details from appearing on both wagons.

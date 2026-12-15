@@ -44,17 +44,14 @@ def mesh(f,width):
 
 
 f = embedded('carving.bin')
-assert f.read(4)==b'LOX1'
-f.seek(128*128*3,1)
-for index in range(7):
+assert f.read(4)==b'LOX2'
+for index in range(3):
     v,t = mesh(f,5)
-    assert len(v)<65536 and v[:,3:].min()>=0 and v[:,3:].max()<=1
+    assert len(v)<65536 and v[:,3:].min()>=0 and v[:,4].max()<=1
     a,b,c = v[t,:3].transpose(1,0,2)
     assert np.all(np.linalg.norm(np.cross(b-a,c-a),axis=1)>1e-8)
-    if index==5:
-        assert np.linalg.norm(v[:,1:3],axis=1).max()<1
 assert not f.read(1)
-print('PASS: seven embedded detail meshes, no invalid faces, wheel iron clear of tread.')
+print('PASS: three embedded load lashings, no invalid faces.')
 
 f = embedded('nomad-geometry.bin')
 magic,version,size = ints(f,3)

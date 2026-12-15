@@ -1,8 +1,8 @@
 {
   "name": "LoxWagon",
-  "version_number": "0.11.5",
+  "version_number": "0.12.0",
   "website_url": "",
-  "description": "Hitch a tamed lox to a Cargo Wagon for heavy loads or a Nomad Wagon with a bed, workbench and cartography table. Designed for singleplayer.",
+  "description": "Hitch a tamed lox to a Cargo Wagon for heavy loads or a Nomad Wagon with a bed, workbench and cartography table. For singleplayer and multiplayer.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2351",
     "ValheimModding-Jotunn-2.30.2"

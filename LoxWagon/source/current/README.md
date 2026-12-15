@@ -2,7 +2,7 @@
 
 Hitch a tamed lox to a **Cargo Wagon** for hauling supplies or take a **Nomad Wagon** on the road with a furnished cabin.
 
-**Supported mode:** Singleplayer. Multiplayer is unsupported.
+**Singleplayer and multiplayer.**  For multiplayer, install the same version on the server and every player’s client.
 
 | | Cargo Wagon | Nomad Wagon |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ If a wagon overturns, detach the puller and have passengers dismount. Aim at the
 
 Lantern, cover and banner choices are saved per wagon. The upright covered cabin supplies shelter and a minimum of **comfort 5**, preserving higher comfort from nearby objects. Normal resting requirements still apply. Lowering the cover removes this shelter and lets you pass through the roof and front opening.
 
-The cabin stays furnished when the hold is empty. Hanging herbs appear at 5, 13 and 24 occupied slots. A single item counts the same as a full stack for these decorations.
+The cabin stays furnished when the hold is empty. Books and supplies appear as you load the wagon.  Hanging herbs appear at 5, 13 and 24 occupied slots. A single item counts the same as a full stack for these decorations.
 
 ## Configuration
 

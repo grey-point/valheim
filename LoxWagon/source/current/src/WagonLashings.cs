@@ -7,6 +7,7 @@ namespace HaldorWagonMod
     internal static class WagonLashings
     {
         private static Material material;
+        internal static Material NativeRope { get { return material; } }
         internal static void Initialize(GameObject vanillaCart)
         {
             if(material!=null)return;

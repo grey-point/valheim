@@ -80,11 +80,6 @@ namespace HaldorWagonMod
                         if(d.kind=="item:Tankard")try{orientation=NomadPropOrientation.Tankard(source);}catch(Exception e){HaldorWagonPlugin.Log.LogWarning("Nomad tankard orientation: "+e.Message);}
                         var prop=ExpeditionDonors.TryCopy(parent,d.id,source,V(d.center),V(d.size),V(d.angles),solid,out reason,d.kind=="sparewheel"||d.kind=="shield"||d.kind.StartsWith("item:"),d.kind=="item:Tankard"?-1:d.kind.StartsWith("item:")?2:-1,d.kind=="sparewheel"?0:d.kind=="shield"?2:-1,d.kind=="chest",false,orientation,d.kind=="shield");
                         natives[i]=prop!=null;
-                        if(d.kind=="sparewheel")
-                        {
-                            try { WagonCarving.FitSpare(parent,V(d.center),Quaternion.Euler(V(d.angles))); }
-                            catch(Exception e) { HaldorWagonPlugin.Log.LogWarning("Spare trim unavailable: "+e.Message); }
-                        }
                         if(prop!=null)
                         {
                             if(d.kind=="shield"){
@@ -93,14 +88,27 @@ namespace HaldorWagonMod
                                 prop.transform.localRotation=Quaternion.AngleAxis(d.angles[2],Vector3.forward)*Quaternion.Euler(d.angles[0],d.angles[1],0)*Quaternion.Euler(0,180,0);
                                 ExpeditionGeometry.Unpainted(prop);
                             }
-                            if(d.kind=="item:Tankard"){
+                            if(d.kind=="item:Tankard"||d.id.StartsWith("Workbench ")){
                                 var bounds=ExpeditionLantern.VisualBounds(prop);
-                                var position=prop.transform.localPosition;position.y=d.center[1]-d.size[1]*.5f-bounds.min.y;prop.transform.localPosition=position;
+                                var position=prop.transform.localPosition;position.y=(d.id.StartsWith("Workbench ")?3.31f:d.center[1]-d.size[1]*.5f)-bounds.min.y;prop.transform.localPosition=position;
                             }
                             NomadMaterials.RigidProp(prop);if(d.kind=="chest")chest=prop;
                         }
                         else HaldorWagonPlugin.Log.LogWarning("Nomad retained fitted fallback for "+d.id+": "+reason);
                     }
+                    // Decorative food uses visual meshes only. Stage 2 is fixed inside the cabin.
+                    try {
+                        string reason;
+                        var food=ExpeditionGeometry.ItemVisual(ExpeditionGeometry.Find("Bread"));
+                        var loaf=ExpeditionDonors.TryCopy(stages[2],"Travel bread",food,
+                            new Vector3(-.87f,3.17f,-1.1f),new Vector3(.34f,.15f,.24f),new Vector3(0,18,0),false,out reason,true,0);
+                        if(loaf!=null){
+                            var pos=loaf.transform.localPosition;
+                            pos.y=3.10f-ExpeditionLantern.VisualBounds(loaf).min.y;
+                            loaf.transform.localPosition=pos;
+                            NomadMaterials.RigidProp(loaf);
+                        }
+                    } catch(Exception e){ HaldorWagonPlugin.Log.LogDebug("Bread visual: "+e.Message); }
                     int count=reader.ReadInt32();
                     for(int p=0;p<count;p++)
                     {

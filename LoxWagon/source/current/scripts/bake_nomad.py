@@ -116,6 +116,9 @@ for part in scene['parts']:
             face_uv[i*3:i*3+3]=(v[tri[i]][:,ij]-lo[ij])/span[ij]
         verts[:,6:8]=face_uv.reshape(-1,3,2)[:,[0,2,1],:].reshape(-1,2)
     material=part['material']
+    if material=='workbenchWood':
+        _,face_uv=map_board(part['name'],v,tri,normals)
+        verts[:,6:8]=face_uv[:,::-1].reshape(-1,3,2)[:,[0,2,1],:].reshape(-1,2)
     if material=='floorWood':
         material,face_uv=map_board(part['name'],v,tri,normals)
         verts[:,6:8]=face_uv.reshape(-1,3,2)[:,[0,2,1],:].reshape(-1,2)

@@ -250,7 +250,7 @@ def books(parts):
                 position += [x,y+abs(np.sin(tilt))*width*.5,v[:,2].max()-.118]
                 half = rotation[0]*(width*.49)
                 parts.append(cord('Raised spine band',[position-half,position+half],.007,
-                                  stage=spine['stage'],material='leather',sides=5))
+                                  stage=1 if shelf==0 else 2,material='leather',sides=5))
 
 
 def charts(parts):
@@ -279,36 +279,13 @@ def charts(parts):
         parts.append(cord('Chart wrap',path,.009,material='leather'))
 
 
-def bedding(parts):
-    for p in list(parts):
-        if p['group']=='bedFur':
-            # Turn the far edge down the side of the mattress rather than
-            # projecting into the hull. Keep the broad overlapping skins.
-            v = points(p)
-            x,y,z = v.T
-            x[:] = np.maximum(x,-1.306+.027*np.sin(z*5))
-            z[:] = np.maximum(z,-1.833)
-            fall = np.clip((x+.284)/.26,0,1)
-            y += (.018*np.sin(11*x-3*z)+.019*np.cos(z*7+x*4)+.014*np.cos(16*z+x*7))*(1-fall)
-            y -= .088*fall
-            x -= .109*fall**2
-            shape(p,v)
-        elif p['name']=='Travel bed linen pillow':
-            v = points(p)
-            x,y,z = v.T
-            y -= .046*np.exp(-((x+.79)**2/.031+(z+1.6)**2/.011))*np.clip((y-3.18)/.06,0,1)
-            y += .009*np.sin(17*x+4*z)
-            shape(p,v)
-            seam = v.reshape(17,37,3)[8]
-            parts.append(cord('Linen welting',seam,.009,material='cloth',sides=5))
-
-
 def finish(scene):
     parts = scene['parts']
     rig(parts)
     roof(scene)
     books(parts)
     charts(parts)
-    bedding(parts)
+    from cabin import refit
+    refit(scene)
     return scene
 
