@@ -42,7 +42,7 @@ static void Main(string[] args){
  Console.WriteLine(JsonSerializer.Serialize(new{layout,meshOffset=offset,hash,rejections=Rejections},new JsonSerializerOptions{IncludeFields=true}));
 }}
 '''
-payload=(root/'assets/nomad-geometry.bin').read_bytes()
+payload=(root/'build/nomad-geometry.bin').read_bytes()
 with tempfile.TemporaryDirectory() as temp:
     d=Path(temp);cs=d/'ReaderCheck.cs';out=d/'ReaderCheck.dll';cs.write_text(code)
     subprocess.run([str(dotnet),str(csc),'-nologo','-target:exe','-out:'+str(out)]+['-r:'+str(p) for p in refs.glob('*.dll')]+[str(cs)],check=True)

@@ -2,7 +2,7 @@
 
 Build a lox-drawn cargo carrier or a covered travelling camp using Valheim's native models and materials.
 
-**0.11.3 is a public recovery release for Thunderstore.** It restores 0.11.0 gameplay and inventory behavior. LoxWagon remains pre-1.0; multiplayer is unverified and unsupported.
+**0.11.4 is a visual preview for singleplayer.**  It builds on 0.11.3.  Multiplayer remains unverified and unsupported.
 
 | | Cargo Wagon | Nomad Wagon |
 | --- | --- | --- |
@@ -14,13 +14,13 @@ Build a lox-drawn cargo carrier or a covered travelling camp using Valheim's nat
 
 Both wagons have an articulated four-wheel chassis, a tamed-lox hitch, configurable cargo weight and optional flotation. Their visible cargo changes with the number of occupied inventory slots.
 
-## Recovery in 0.11.3
+## What's new
 
-This release returns to the delivered 0.11.0 runtime. It removes the custom passenger inventory system introduced in 0.11.1 and included in 0.11.2, including the ownership-display patch that could interrupt startup with `unexpected owner check layout`.
+Both wagons have braced seats, worn red trim, iron wheel bands and collars around the wooden shafts.  On Cargo, ribs follow the curved bed and ropes fit the load at 40%, 60% and 80% capacity.  The hide takes over at 95%.
 
-Both wagon types retain their 0.11.0 construction, storage sizes, recipes, mass, hitching, towing, flotation, seats, furnishings, cartography and saved controls. The original shield facing, spare-wheel placement and cargo sway are retained. No new inventory migration or parked/unhitched access rule is introduced.
+The Nomad's paired bindings hold the spare by its spokes.  The hide settles between the hoops, with leather under the shoulder ropes.  Look inside for a fitted bed, tied charts and a little travel case.  These details are decorative.
 
-All other 0.11.1 and 0.11.2 changes are deferred, including their snow treatment, wheel-lashing revisions, righting adjustments, remote-motion smoothing, interaction-range changes, Cargo floor collision changes and shared HUD label. This is a return to the complete 0.11.0 behavior, not a combination of those revisions.
+The 0.11.3 recovery remains in effect.  There is no new inventory protocol or change to recipes, handling, storage, saved controls or map data.
 
 ## Inventory access
 
@@ -92,11 +92,11 @@ Flotation provides buoyancy only; the wagon has no sailing controls or boat prop
 
 ## Updating and reporting problems
 
-Close Valheim before updating through your mod manager or replacing the DLL manually. Keep only one installed copy of `LoxWagon.dll`; all participating clients and a modded server should use the same version. Back up worlds and characters before testing. Current Cargo and 24-slot Nomad inventories retain the same saved identifiers and native item format; no conversion is performed. Restart the game and confirm 0.11.3 in the startup log.
+Close Valheim before updating through your mod manager or replacing the DLL manually. Keep only one installed copy of `LoxWagon.dll`; all participating clients and a modded server should use the same version. Back up worlds and characters before testing. Current Cargo and 24-slot Nomad inventories retain the same saved identifiers and native item format; no conversion is performed. Restart the game and confirm 0.11.4 in the startup log.
 
 **Older 32-slot Nomad test builds:** empty those wagons before updating. Automatic conversion and temporary overflow rows have been removed.
 
-For this release, first check startup, both inventories, one-player-at-a-time access and counted items after save/reload. Check hitching and towing before and after opening storage. The original 0.11.0 visual and handling limitations also return; later snow, collision and remote-motion improvements are deferred.
+For this release, first check startup, both inventories, one-player-at-a-time access and counted items after save/reload. Check hitching and towing before and after opening storage. The preview still needs a live check of native fur, moving attachments and the load transitions.
 
 When reporting a problem, include the mod version, what happened, steps to reproduce it and `BepInEx/LogOutput.log`. Screenshots are useful for geometry or material problems. See `CHANGELOG.md` for changes.
 

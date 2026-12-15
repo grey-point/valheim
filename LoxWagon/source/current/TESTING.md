@@ -1,10 +1,10 @@
-# 0.11.3 in-game recovery review
+# 0.11.4 visual preview review
 
-Public singleplayer testing, pre-1.0. Compilation and local checks do not establish native rendering, Unity lifecycle, PhysX or actual save behavior. Multiplayer remains unverified and unsupported. Back up the world and character, keep one installed DLL, and confirm 0.11.3 in the startup log.
+Singleplayer preview, pre-1.0. Compilation and local checks do not establish native rendering, Unity lifecycle, PhysX or actual save behavior. Multiplayer remains unverified and unsupported. Back up the world and character, keep one installed DLL, and confirm 0.11.4 in the startup log.
 
 ## Recovery acceptance
 
-1. Start a clean profile with the required dependencies and 0.11.3. Confirm successful startup and both wagon recipes. Repeat with the affected server's normal mod profile when available. The later ownership-display error must be absent; report any other patch exception separately.
+1. Start a clean profile with the required dependencies and 0.11.4. Confirm successful startup and both wagon recipes. Repeat with the affected server's normal mod profile when available. The later ownership-display error must be absent; report any other patch exception separately.
 2. On a backed-up 0.11.0 world, open both wagon types, move full and partial stacks, rearrange slots, use Take All and Stack All, then close and reopen. Count items in the character and wagon before and after. Repeat after save, quit and reload.
 3. Repeat the saved-item checks on a backed-up 0.11.2 world. Check independent map data, damage, cover, banner and lantern choices. No conversion is expected, but upgrade persistence has not been exercised locally.
 4. With an unhitched wagon, have two players take turns opening storage. Only one should edit at a time. Repeat with a player who did not construct the wagon; respect native ward/privacy checks.
@@ -13,13 +13,18 @@ Public singleplayer testing, pre-1.0. Compilation and local checks do not establ
 
 ## Deferred changes
 
-Snow, wheel lashings, righting, remote motion, interaction reach, Cargo floor collision and HUD naming use their 0.11.0 implementations. Do not treat the 0.11.1/0.11.2 acceptance expectations as claims for this recovery release.
+Snow eligibility, righting, remote motion, interaction reach, Cargo floor collision and HUD naming use their 0.11.0 implementations. Do not treat the 0.11.1/0.11.2 acceptance expectations as claims for this preview.
 
-## Retained 0.11.0 exterior checks
+## Visual checks
+
+- Empty and refill Cargo across 40%, 60%, 80% and 95%.  Check for exactly one rope set above the load, then the full cover.  Reopen a saved wagon at partial fill.
+- Check the fitted bench, turning wheels and steering shafts on both wagons.  The bands should track each wheel with no lateral wobble.
+- Check step shoes, shelf props, bedding and the lantern beam with the cover up and down.  Check the fur tips and pressed leather at the four rope stations.
+
 
 - Check that the shield front faces outward while its position and lean remain unchanged.
-- Inspect the wheel's clearance from the untouched tarp at rest, on slopes, and through turns/braking/bumps. It should hang slightly outward and lower and retain native wheel size.
-- Inspect both rounded rim cradles, the returning ropes and fixed rail hitches. Wheel-end ropes must follow its sway without detaching or stretching conspicuously.
+- Inspect the wheel's clearance from the fitted tarp at rest, on slopes, and through turns/braking/bumps. It should hang slightly outward and lower and retain native wheel size.
+- Inspect both spoke wraps, the returning ropes and fixed rail hitches. Wheel-end ropes must follow its sway without detaching or stretching conspicuously.
 - Compare wheel motion with the other exterior cargo. It should have matching restrained jiggle and settle cleanly, without adding physical forces to the wagon.
 - Check the 16 cm aft shift of starboard loads and lashings at every fill level, including the upper crate. Inspect wheel/barrel/crate/shield clearance. Shield position and port cargo remain unchanged.
 

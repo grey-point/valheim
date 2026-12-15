@@ -1,3 +1,13 @@
+# 0.11.4 visual preview
+
+- Built with .NET SDK 8.0.408 against the supplied Valheim and BepInEx references.  No game or server session.
+- check_carving.py inspected the compiled resources: seven indexed detail meshes, twelve load spans at three fill levels, static rim clearance, moving rope weights and unit normals.  Nomad resource: 132,066 vertices and 176,302 triangles across all batches, including fallbacks and hidden variants.  The 0.11.3 baseline stored 631,665 vertices and 210,555 triangles.  These are not frame-rate measurements.
+- check_nomad_resource.py verified the embedded payload using the shipping reader and rejected nine malformed layouts.  Generated layout JSON is byte-identical to 0.11.3.
+- check_nomad_runtime.py verified production wheel deformation and all 25 Nomad occupancy states.  check_geometry.py checked the 96 Cargo objects and original cover envelope.  check_release.py passed.
+- Reviewed offline render proxies for both wagons.  Actual Unity shaders, native assets, load-level activation on save/reload, snow, moving assemblies and multiplayer remain unverified.  See TESTING.md.
+
+---
+
 # 0.11.3 recovery validation
 
 Rebuilt on October 19, 2026 from the delivered 0.11.0 source. No Valheim session, dedicated server test or Thunderstore publication was performed. Public pre-1.0 testing; multiplayer remains unverified and unsupported.

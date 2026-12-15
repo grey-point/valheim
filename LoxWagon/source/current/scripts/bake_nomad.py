@@ -4,14 +4,18 @@ Native game meshes and textures are resolved from the running game.
 """
 from pathlib import Path
 from collections import defaultdict
-import io,json,struct,subprocess,math
+import io,json,struct,math
 import numpy as np
 from scipy.spatial import ConvexHull
 from timber_uv import map_board
 from weather_mesh import CanopyExposure
+from carving import write_details
+from nomad_finish import finish
 
 root=Path(__file__).resolve().parents[1]
-subprocess.run(['node',str(root/'authoring/export-model.js')],check=True)
+out_dir=root/'build'
+out_dir.mkdir(exist_ok=True)
+write_details(out_dir/'carving.bin', json.loads((root/'validation/data/layout.json').read_text()))
 scene=json.loads((root/'assets/nomad-scene.json').read_text())
 params=scene['params'];layout=scene['runtime'];batches={};exposure=CanopyExposure(scene)
 def collider(name,center,size,angles=(0,0,0)):
@@ -40,6 +44,8 @@ for part in scene['parts']:
         v=np.array(part['positions']).reshape(-1,3);lo=v.min(0);hi=v.max(0)
         colliders.append(collider(part['name']+'Contact',(lo+hi)/2,hi-lo))
 layout['colliders']=colliders
+# Author the render pass only after contacts and shelter have been measured.
+finish(scene)
 # WebGL/glTF is right handed. Unity's rear camera reverses screen X at the
 # same +Z viewpoint. Convert only the authored additions, including metadata,
 # normals and triangle winding. Never negative-scale or mirror the base wagon.
@@ -167,13 +173,16 @@ for hull in layout['hulls']:
     metadata.write(struct.pack('<i',len(hull['triangles'])))
     for index in hull['triangles']:metadata.write(struct.pack('<i',index))
 layout_bytes=metadata.getvalue()
-out=root/'assets/nomad-geometry.bin'
+out=out_dir/'nomad-geometry.bin'
 with out.open('wb') as f:
     f.write(struct.pack('<iii',0x4E4F4D41,4,len(layout_bytes)));f.write(layout_bytes)
     f.write(struct.pack('<i',len(batches)))
     for (material,stage,donor,assembly,inside),chunks in batches.items():
-        verts=np.concatenate(chunks);indices=np.arange(len(verts),dtype='<i4')
+        # Index entire (position, normal, UV) tuples. Preserve hard bevels,
+        # mirrored normals, rope pin weights and atlas seams.
+        verts,indices=np.unique(np.concatenate(chunks),axis=0,return_inverse=True)
+        indices=indices.ravel().astype('<i4')
         string(f,f'Nomad{"Sheltered" if inside else "Exposed"}_{material}_{stage}_{donor}_{assembly}');string(f,material);string(f,assembly)
         f.write(struct.pack('<iiii',stage,donor,len(verts),len(indices)));f.write(verts.tobytes());f.write(indices.tobytes())
-(root/'assets/runtime-layout.json').write_text(json.dumps(layout,indent=2))
+(out_dir/'runtime-layout.json').write_text(json.dumps(layout,indent=2))
 print(f'Baked {len(batches)} material/stage batches, {len(colliders)} fitted contacts, {out.stat().st_size:,} bytes.')

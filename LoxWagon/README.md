@@ -1,6 +1,8 @@
 # LoxWagon
 
-[Source and installation](source/current/) · [Release ZIP](releases/LoxWagon-0.11.3.zip) · [Source ZIP](source/LoxWagon-0.11.3-source.zip)
+[0.11.4 visual preview source](source/current/) · [0.11.3 release ZIP](releases/LoxWagon-0.11.3.zip) · [0.11.3 source ZIP](source/LoxWagon-0.11.3-source.zip)
+
+The **0.11.4** working tree is an unpublished singleplayer art preview.  See its [build notes](source/current/DEVELOPMENT.md) and [validation](source/current/validation/RESULTS.md).
 
 Version **0.11.3** restores the gameplay and inventory behavior of 0.11.0.  Multiplayer is unsupported.
 

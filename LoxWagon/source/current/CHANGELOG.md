@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.4
+
+Singleplayer visual preview.  Built on the 0.11.3 recovery release.
+
+- Both wagons: add braced front seats, red ochre trim, iron wheel bands, hub collars and bound shafts.
+- Cargo: fit inner battens, outer straps and rope stops to the curved bed.  Tie down intermediate loads and shape the full cover between its lashings.
+- Nomad: shape the layered hides, taper the snow at the shoulders, bind the spare to the rail by its spokes and finish the entry with a carved sill and iron step shoes.
+- Cabin: fit the platform bed and furs, add a pillow seam, group worn books against the bookends, and stow charts and a latched case.
+- Reduce the embedded Nomad mesh by indexing identical vertices and simplifying frame knots.  Keep native storage and the original contact layout.
+
 ## 0.11.3
 
 Public recovery release. Pre-1.0; multiplayer remains unverified and unsupported.

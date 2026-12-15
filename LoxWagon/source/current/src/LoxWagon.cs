@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace HaldorWagonMod
 {
-    [BepInPlugin("greypoint.loxwagon", "LoxWagon", "0.11.3")]
+    [BepInPlugin("greypoint.loxwagon", "LoxWagon", "0.11.4")]
     public sealed class HaldorWagonPlugin : BaseUnityPlugin
     {
         internal const string PrefabName = "greypoint_LoxWagon";
@@ -302,6 +302,8 @@ namespace HaldorWagonMod
             AddShaftHotspots(wagon, vagon);
             try { WagonBench.Build(wagon); }
             catch(Exception e) { Log.LogWarning("Raised bench unavailable: " + e.Message); }
+            try { WagonCarving.Build(wagon, expedition); }
+            catch(Exception e) { Log.LogWarning("Wagon joinery unavailable: " + e.Message); }
             WagonSeat.Build(wagon);
             if (expedition)
             {
@@ -319,6 +321,8 @@ namespace HaldorWagonMod
                 try { WagonCargo.Build(wagon, cart); }
                 catch (Exception e) { Log.LogWarning("Visible cargo unavailable: " + e.Message); }
             }
+            try { WagonCarving.FitRunningGear(wagon); }
+            catch(Exception e) { Log.LogWarning("Wheel trim unavailable: " + e.Message); }
             foreach (var floating in wagon.GetComponentsInChildren<Floating>(true))
                 UnityEngine.Object.DestroyImmediate(floating);
             foreach (var impact in wagon.GetComponentsInChildren<ImpactEffect>(true))
