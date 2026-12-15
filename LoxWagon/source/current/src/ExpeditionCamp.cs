@@ -133,7 +133,7 @@ namespace HaldorWagonMod
             var hit=go.AddComponent<BoxCollider>();hit.isTrigger=true;hit.size=size;
             var use=go.AddComponent<ExpeditionUse>();use.Kind=action;return use;
         }
-        public string GetHoverName(){return Kind==Action.Banner?"Banner":Kind==Action.Cover?"Fur Coverings":Kind==Action.Storage?"Chest":Kind==Action.Workbench?"Workbench":Kind==Action.Bed?"Bed":Kind==Action.Lantern?"Lantern":Kind==Action.Board?"Steps":"Nomad Wagon";}
+        public string GetHoverName(){return Kind==Action.Banner?"Banner":Kind==Action.Cover?"Cabin cover":Kind==Action.Storage?"Chest":Kind==Action.Workbench?"Workbench":Kind==Action.Bed?"Bed":Kind==Action.Lantern?"Lantern":Kind==Action.Board?"Steps":"Nomad Wagon";}
         public float GetHoverOffset(){return 0;}
         public string GetHoverText()
         {
@@ -147,11 +147,11 @@ namespace HaldorWagonMod
             if(Kind==Action.Banner||Kind==Action.Cover)
             {
                 string prompt=Kind==Action.Banner?"Banner: "+(settings!=null?settings.BannerName:"None")+"\n[<color=yellow><b>$KEY_Use</b></color>] Cycle Banner":
-                    "Fur Coverings\n[<color=yellow><b>$KEY_Use</b></color>] "+(settings==null||settings.CoverOn?"Remove Coverings":"Restore Coverings");
+                    "Cabin cover\n[<color=yellow><b>$KEY_Use</b></color>] "+(settings==null||settings.CoverOn?"Lower cover":"Raise cover");
                 return Localization.instance!=null?Localization.instance.Localize(prompt):prompt;
             }
             var lantern=GetComponentInParent<ExpeditionLantern>();
-            var action=Kind==Action.Bed?"Sleep":Kind==Action.Board?"Climb Aboard":lantern==null||lantern.IsOn?"Turn Off":"Turn On";
+            var action=Kind==Action.Bed?"Sleep":Kind==Action.Board?"Climb aboard":lantern==null||lantern.IsOn?"Turn off":"Turn on";
             string text=GetHoverName()+"\n[<color=yellow><b>$KEY_Use</b></color>] "+action;
             if(Kind==Action.Bed)text+="\n[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] Lie Down";
             return Localization.instance!=null?Localization.instance.Localize(text):text;

@@ -1,8 +1,8 @@
 # LoxWagon
 
-Build a lox-drawn cargo carrier or a covered travelling camp using Valheim's native models and materials.
+Hitch a tamed lox to a **Cargo Wagon** for hauling supplies or take a **Nomad Wagon** on the road with a furnished cabin.
 
-**0.11.4 is a visual preview for singleplayer.**  It builds on 0.11.3.  Multiplayer remains unverified and unsupported.
+**Supported mode:** Singleplayer. Multiplayer is unsupported.
 
 | | Cargo Wagon | Nomad Wagon |
 | --- | --- | --- |
@@ -14,19 +14,11 @@ Build a lox-drawn cargo carrier or a covered travelling camp using Valheim's nat
 
 Both wagons have an articulated four-wheel chassis, a tamed-lox hitch, configurable cargo weight and optional flotation. Their visible cargo changes with the number of occupied inventory slots.
 
-## What's new
-
-Both wagons have braced seats, worn red trim, iron wheel bands and collars around the wooden shafts.  On Cargo, ribs follow the curved bed and ropes fit the load at 40%, 60% and 80% capacity.  The hide takes over at 95%.
-
-The Nomad's paired bindings hold the spare by its spokes.  The hide settles between the hoops, with leather under the shoulder ropes.  Look inside for a fitted bed, tied charts and a little travel case.  These details are decorative.
-
-The 0.11.3 recovery remains in effect.  There is no new inventory protocol or change to recipes, handling, storage, saved controls or map data.
+The Cargo Wagon automatically covers its load with a hide at 31 or 32 occupied slots. On the Nomad Wagon, you control the cover with the rolled hide above the rear steps, even when the wagon is empty.
 
 ## Inventory access
 
-Storage uses the same native container access, ownership and saving behavior as 0.11.0. Only one player can use a container at a time. Normal access checks apply, and another player controlling the hitched lox can limit access to its wagon's inventory.
-
-If the inventory refuses to open or closes while another player controls the lox, stop and unhitch before retrying. This is a workaround for the existing ownership behavior, not a new requirement imposed by this release. Passenger editing while someone else drives is no longer provided by a custom synchronization system.
+Only one player can open a wagon at a time. If another player controls the hitched lox and the inventory closes or won't open, stop and unhitch the lox before trying again.
 
 ## Installation
 
@@ -57,7 +49,7 @@ Both **Cargo Wagon** and **Nomad Wagon** appear in the Hammer menu. Neither requ
 3. Mount the lox with its normal saddle and ride to pull the wagon.
 4. Use a shaft or the central hitch again to detach.
 
-Passengers can use the bench seats. To enter the upright Nomad cabin, jump onto the rear steps or use **Climb Aboard**. Unhitching is not required.
+Passengers can use the bench seats. To enter the upright Nomad cabin, jump onto the rear steps or use **Climb aboard**. Unhitching is not required.
 
 If a wagon overturns, detach the puller and have passengers dismount. Aim at the wagon and follow **Right wagon**, using alternate place + Use, normally **Left Shift + E**. Recovery needs enough space and reasonably level, solid ground. It preserves cargo and damage and leaves the wagon detached.
 
@@ -68,12 +60,12 @@ If a wagon overturns, detach the puller and have passengers dismount. Aim at the
 - **Bed:** stop and unhitch, then use the bed to sleep. Alternate place + Use lets you lie down while hitched without skipping the night. Normal night, fire, enemy and wetness checks apply to sleeping. Your respawn point stays unchanged.
 - **Cartography:** use the red ink bowl to record discoveries, or the map to read shared discoveries. Map data is saved separately for each wagon, independently of its inventory.
 - **Lanterns:** turn the interior and rear lanterns on or off independently. They need no fuel and do not provide campfire heat.
-- **Cover:** use the rolled hide over the rear opening to hide or restore the roof and front covering together.
-- **Banner:** use the end of the skinny upper starboard pole to cycle through native banners and **None**. The pole extension appears with a banner.
+- **Cover:** use the rolled hide over the rear opening to lower or raise the roof and front hide together.
+- **Banner:** use the end of the upper pole on the right to cycle through native banners and **None**. The pole extension appears with a banner.
 
-Lantern, cover and banner choices are saved per wagon. The upright covered cabin supplies shelter and a minimum of **comfort 5**, preserving higher comfort from nearby objects. Normal resting requirements still apply. Removing the cover removes the wagon's shelter contribution and its roof/front-hide collision.
+Lantern, cover and banner choices are saved per wagon. The upright covered cabin supplies shelter and a minimum of **comfort 5**, preserving higher comfort from nearby objects. Normal resting requirements still apply. Lowering the cover removes this shelter and lets you pass through the roof and front opening.
 
-Furnishings, front provisions and lights remain when the inventory is empty. Extra cargo appears as slots fill and disappears as they empty. Independent native spice-rack strands appear progressively at 5, 13 and 24 occupied slots. Appearance follows occupied slots, independently of item type, stack size or weight. The Cargo Wagon's full-load hide cover appears at 31–32 occupied slots; the Nomad's cabin cover is independent of its inventory.
+The cabin stays furnished when the hold is empty. Hanging herbs appear at 5, 13 and 24 occupied slots. A single item counts the same as a full stack for these decorations.
 
 ## Configuration
 
@@ -86,30 +78,19 @@ Close the game before editing `BepInEx/config/greypoint.loxwagon.cfg`, then rest
 | `CargoMassScale` | `0.30` | Mass added per unit of inventory weight, clamped to 0–1. |
 | `FloatOnWater` | `true` | Enables buoyancy, with the wheels and axles underwater. |
 
-Total mass is the empty mass plus `inventory weight × CargoMassScale`. With the defaults, 1,000 inventory weight produces a total mass of 365 for the Cargo Wagon and 400 for the Nomad. Heavier loads are harder to pull. Existing Nomads use the increased base mass when reconstructed after updating.
+Total mass is the empty mass plus `inventory weight × CargoMassScale`. With the defaults, 1,000 inventory weight produces a total mass of 365 for the Cargo Wagon and 400 for the Nomad. Heavier loads are harder to pull.
 
 Flotation provides buoyancy only; the wagon has no sailing controls or boat propulsion. Set `FloatOnWater` to `false` to disable it.
 
 ## Updating and reporting problems
 
-Close Valheim before updating through your mod manager or replacing the DLL manually. Keep only one installed copy of `LoxWagon.dll`; all participating clients and a modded server should use the same version. Back up worlds and characters before testing. Current Cargo and 24-slot Nomad inventories retain the same saved identifiers and native item format; no conversion is performed. Restart the game and confirm 0.11.4 in the startup log.
+Close Valheim and back up your world before updating. If you have an older Nomad Wagon with **32 slots**, empty it before upgrading. The current cabin has room for 24 slots.
 
-**Older 32-slot Nomad test builds:** empty those wagons before updating. Automatic conversion and temporary overflow rows have been removed.
+If something goes wrong, include your LoxWagon version, what you were doing and `BepInEx/LogOutput.log` in your report. For visual issues, include a screenshot.
 
-For this release, first check startup, both inventories, one-player-at-a-time access and counted items after save/reload. Check hitching and towing before and after opening storage. The preview still needs a live check of native fur, moving attachments and the load transitions.
+Collision shapes follow the main structure. Small details such as fur edges may extend beyond them.
 
-When reporting a problem, include the mod version, what happened, steps to reproduce it and `BepInEx/LogOutput.log`. Screenshots are useful for geometry or material problems. See `CHANGELOG.md` for changes.
-
-## Current limitations
-
-- This is a pre-1.0 singleplayer test release; multiplayer validation remains outstanding.
-- Cabin materials, prop placement and movement are still being refined.
-- Collision uses simplified shapes. Small gaps and fur edges are not exact collision surfaces.
-- Extreme slopes and obstacles can tip the wagon. Recovery may require clearer, more level ground.
-- Visible wheel rotation is not animated.
-- The rear roll toggles the cabin cover; it does not unroll across the rear doorway.
-
-BeastsOfBurden and HUDCompass are optional. Existing compatibility handling remains, but neither is required.
+BeastsOfBurden and HUDCompass are optional.
 
 ## Credits
 

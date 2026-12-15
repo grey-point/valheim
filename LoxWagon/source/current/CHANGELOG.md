@@ -1,8 +1,11 @@
-# Changelog
+# LoxWagon changelog
+
+## 0.11.5
+
+- Fixed a texture loading error that prevented carved fittings and wheel details from appearing on both wagons.
+- Clarified the cabin controls, installation instructions and singleplayer support.
 
 ## 0.11.4
-
-Singleplayer visual preview.  Built on the 0.11.3 recovery release.
 
 - Both wagons: add braced front seats, red ochre trim, iron wheel bands, hub collars and bound shafts.
 - Cargo: fit inner battens, outer straps and rope stops to the curved bed.  Tie down intermediate loads and shape the full cover between its lashings.
@@ -12,16 +15,12 @@ Singleplayer visual preview.  Built on the 0.11.3 recovery release.
 
 ## 0.11.3
 
-Public recovery release. Pre-1.0; multiplayer remains unverified and unsupported.
-
 - Restore the delivered 0.11.0 runtime, including native container access, ownership, exclusive use and saving. Remove the custom passenger inventory protocol and its ownership-display patch introduced in 0.11.1 and included in 0.11.2. This removes the code responsible for the reported `unexpected owner check layout` startup exception.
 - Preserve 0.11.0 wagon identities, inventory dimensions, native item serialization, recipes, mass, hitching, towing, flotation, seats, cabin equipment, cartography and saved controls. No inventory conversion or additional parked/unhitched requirement is introduced.
 - Defer the remaining 0.11.1/0.11.2 changes, including snow treatment, wheel lashings, righting adjustments, remote-motion smoothing, interaction reach, Cargo floor collision and the shared HUD label. These features return to their 0.11.0 implementations.
 - Update installation, inventory limitations and testing guidance. The exact triggering game/mod combination has not been reproduced; live multiplayer and save/reload verification remain required.
 
 ## 0.11.2
-
-Public pre-1.0 testing release. Multiplayer remains unverified and unsupported pending in-game validation.
 
 - Replace blanket snow whitening on Nomad wood and cloth with translucent, textured dusting on upward-facing surfaces. Keep map details and table legs visible.
 - Apply canopy shelter boundaries by clipping surface polygons, removing the rear's triangular snow patches. Expose cabin surfaces when the tarp is lowered and cover the roof backing's front edge without reshaping the tarp.
@@ -35,8 +34,6 @@ Public pre-1.0 testing release. Multiplayer remains unverified and unsupported p
 
 ## 0.11.1
 
-Public pre-1.0 testing release. Includes targeted multiplayer fixes, but multiplayer remains unverified and unsupported pending in-game validation.
-
 - Allow any player to use either wagon inventory while another player drives the attached lox. Keep normal exclusive chest editing and preserve the driver's physics authority.
 - Save passenger inventory changes through the current network authority, with ordered snapshots and retries during ownership handoff. Preserve existing inventory sizes and save data.
 - Replace the separate Nomad snow sheet with slope-dependent snow coloring on the actual lox-rug layers, preserving native fur alpha and normal textures.
@@ -47,8 +44,6 @@ Public pre-1.0 testing release. Includes targeted multiplayer fixes, but multipl
 - Update public documentation and the in-game test checklist. No dimensioner is included.
 
 ## 0.11.0
-
-Public Thunderstore testing release for singleplayer. Pre-1.0; multiplayer remains unverified and unsupported.
 
 - Turn the exterior shield's native model around so its front faces outward. Preserve its position, size and hanging lean.
 - Shift starboard exterior cargo and its attachments 16 cm aft, excluding the shield.
@@ -62,8 +57,6 @@ Public Thunderstore testing release for singleplayer. Pre-1.0; multiplayer remai
 Compilation and local geometry/resource checks pass. Reference checks preserve the tarp and shield placement exactly and verify the cargo/rope shift. Authored wheel/fur clearance remains positive at rest and at the tested full sway/bob limits. Native shield facing, fur loft, rope appearance and motion still require Valheim testing.
 
 ## 0.10.9
-
-Public Thunderstore testing release for singleplayer. Pre-1.0; multiplayer remains unverified and unsupported.
 
 ### Fixed and changed
 
@@ -80,8 +73,6 @@ Public Thunderstore testing release for singleplayer. Pre-1.0; multiplayer remai
 Compiled against the supplied Valheim/BepInEx assemblies. Checks cover the shipping DLL's snow policy and map-network binding, pelt-border mapping, fixture clearance, exact retained front-cover shape, roof coverage, cargo stages and resource integrity. The supplied extended 0.10.8 singleplayer log showed no LoxWagon exception. Native Hildir asset extraction and bowl targeting, shaders, weather transitions, hitched boarding/bed behavior and real map/inventory save persistence still require Valheim testing.
 
 ## 0.10.8
-
-Public Thunderstore testing release for singleplayer. Pre-1.0; multiplayer remains unverified and unsupported.
 
 ### Fixed and changed
 
@@ -116,8 +107,6 @@ Compiled against the supplied Valheim/BepInEx assemblies. Local production-math 
 
 ## 0.10.6
 
-Public Thunderstore testing release for singleplayer. Pre-1.0; multiplayer remains unverified and unsupported.
-
 ### Nomad Wagon
 
 - Aligned the native banner's aft cloth edge with the pole tip, removed the native loop/eyelet band and added gravity-driven drape while retaining native wind. The top edge stays attached to the pole.
@@ -143,8 +132,6 @@ Public Thunderstore testing release for singleplayer. Pre-1.0; multiplayer remai
 - Compiled against the supplied Valheim/BepInEx assemblies and ran focused geometry, native-detail math, storage, recipe, control, footing and embedded-resource checks. Flat-color geometry views were reviewed locally. Native GPU mesh extraction, shaders, lighting, PhysX and real saves require Valheim testing; no multiplayer approval is implied.
 
 ## 0.10.5
-
-Public Thunderstore testing release for singleplayer. Pre-1.0; multiplayer remains unverified and unsupported.
 
 ### Nomad Wagon
 

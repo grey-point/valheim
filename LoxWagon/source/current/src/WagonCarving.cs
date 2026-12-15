@@ -49,11 +49,15 @@ namespace HaldorWagonMod
                     pieces[i] = mesh;
                 }
                 if (stream.Position != stream.Length) throw new InvalidDataException("Carving resource length");
-                var wood = new Texture2D(128, 128, TextureFormat.RGB24, true, false)
+                var wood = new Texture2D(128, 128, TextureFormat.RGBA32, true, false)
                 {
                     name = "WagonCarvedTimber", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
                 };
-                wood.LoadRawTextureData(pixels);
+                // The archive contains only level zero. Apply generates the mip chain.
+                var colors = new Color32[128 * 128];
+                for (int i = 0, j = 0; i < colors.Length; ++i, j += 3)
+                    colors[i] = new Color32(pixels[j], pixels[j + 1], pixels[j + 2], 255);
+                wood.SetPixels32(colors, 0);
                 wood.Apply(true, true);
                 var shader = Shader.Find("Standard") ?? Shader.Find("Legacy Shaders/Diffuse");
                 var mat = new Material(shader) { name = "WagonCarving", mainTexture = wood };
@@ -68,6 +72,7 @@ namespace HaldorWagonMod
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             Load();
             ExpeditionGeometry.Render(wagon.transform, "WagonJoinery", models[nomad ? 1 : 0], finish);
+            HaldorWagonPlugin.Log.LogInfo((nomad ? "Nomad" : "Cargo") + " Wagon: carved fittings loaded.");
         }
 
         // Attach after the spare has sampled the untouched native wheel.
