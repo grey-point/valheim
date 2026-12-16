@@ -37,7 +37,7 @@ for number,item in enumerate(data['items']):
     rot=Rotation.from_euler('YXZ',[-yaw,pitch,-roll],degrees=True)
     if item['kind'][0]=='C':
         # Keep proxy trim inside the stock prop envelope.
-        qs=[board('Crate','cargo',[0,0,0],[w-.012,h-.002,d-.012])]
+        qs=[board('Crate','cargo',[0,0,0],[w-.003,h-.0006,d-.003],bevel=.002)]
         for j in [-1,1]:
             for y in [-1,1]:
                 qs.append(board('Edge','cargo',[0,y*h*.423,j*(d*.5-.013)],[w*.749,h*.136,.024]))
@@ -49,11 +49,11 @@ for number,item in enumerate(data['items']):
         qs=[vessel(0,-h/2,0,w/2,h,'cargo')]
         for y in [-.33,.33]:
             a=np.linspace(0,2*np.pi,17)
-            qs.append(cord('Hoop',np.stack([w*.48*np.cos(a),a*0+h*y,w*.48*np.sin(a)],1),w*.013,material='iron'))
+            qs.append(cord('Hoop',np.stack([w*.482*np.cos(a),a*0+h*y,w*.482*np.sin(a)],1),w*.013,material='iron'))
     if item['kind'][0]=='B':
         # Align the head, shoulder and belly samples with the contact profile.
         a,b=np.meshgrid(np.linspace(0,2*np.pi,17),[0,0,.17,.5,.83,1,1])
-        t=w*np.array([.001,.45,.485,.5,.485,.45,.001])[:,None]
+        t=w*np.array([.001,.45,.493,.5,.493,.45,.001])[:,None]
         qs[0]=grid('Staves','cargo','woodPlank',np.stack([t*np.cos(a),h*(b-.5),t*np.sin(a)],2),None,True,False)
     for q in qs:
         q['tone']=number
@@ -72,6 +72,8 @@ for number,item in enumerate(data['items']):
             q['uv']=np.c_[v[:,0]/w+.5,v[:,2]/w+.5].ravel().tolist()
         q.update(positions=(rot.apply(points(q))+c).ravel().tolist(),cargo=True,stage=item['stage'])
         parts.append(q)
+from dunnage import blocks
+parts.extend(blocks(data))
 shapes=list(cargo_shapes(data))
 for i in range(3,6):
     for path in load_ropes(shapes,i):
@@ -135,6 +137,6 @@ import gzip
 html=(root/'scripts/review.html').read_text().replace('@SPANS@',json.dumps(spans)).replace('@MESH@',base64.b64encode(gzip.compress(b''.join(out),compresslevel=4)).decode())
 html=html.replace('@POOL@',base64.b64encode(b''.join(q.tobytes() for q in pixels())).decode()).replace('@NAMES@',json.dumps(names))
 html=html.replace('@COUNTS@',json.dumps([sum(q['stage']<=i for q in data['items']) for i in range(-1,7)]))
-(root/'LoxWagon-0.12.0-Settled.html').write_text(html)
+(root/'LoxWagon-0.12.0-Braced.html').write_text(html)
 
 

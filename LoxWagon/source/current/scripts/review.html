@@ -28,6 +28,7 @@ const scenes=[
 ['Overhead',0,3,.56,.02,1.54,7.4,1,'Inspect the packing order with the cover lifted.'],
 ['Profile',0,2.65,.6,1.57,.10,7.7,0,'The original canopy line, with the heavy load visible below it.'],
 ['Front',0,3.1,-.76,2.89,.37,5.95,1,'The forward load behind the bench.'],
+['Low rear',0,3.04,2.14,0,.018,4.56,1,'Look along the undersides of the stacks and the supports beneath the casks.'],
 ['Running gear',1.31,1.26,1.66,1.15,.08,5,0,'Stock wheel profile without the added ironwork.']]];
 let vehicle=0,index=0,fill=2,target,yaw,pitch,radius,cut,hide,ready=false,right,up;
 const add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((r,v,i)=>r+v*b[i],0),cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
