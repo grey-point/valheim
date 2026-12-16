@@ -1,43 +1,51 @@
 <!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>LoxWagon 0.12.0 | Model review</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151c1d;color:#f9f0db;font:14px/1.5 system-ui}main{margin:auto;max-width:1530px;padding:2vh 3vw}header,nav,footer,.controls,.tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer{justify-content:space-between}h1,h2{font:normal 34px Georgia;margin:0}h1 span{color:#c39660}small,label{color:#dbb680;letter-spacing:2px;font-size:11px;text-transform:uppercase;font-weight:600}button{font:inherit;background:#212b2b;color:#d6dbd2;border:1px solid #3b4644;border-radius:5px;cursor:pointer;padding:8px 14px}button:hover{border-color:#e5be83}button.on{background:#e6c18a;color:#26231b;border-color:#e6c18a}nav{margin:16px 0;gap:6px}#stage{position:relative;border:1px solid #44504c;overflow:hidden;border-radius:8px;background:radial-gradient(ellipse at 50% 31%,#667773,#394644 53%,#202b2c 90%)}canvas{width:100%;height:clamp(355px,64vh,900px);display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#stage:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 58%,#10191b4d)}.controls{margin:14px 0;gap:12px}#home{margin-left:auto}footer{border-top:1px solid #3a4644;padding:13px 0;color:#aebeba;font-size:13px}#note{color:#f2e2c4}#msg{position:absolute;top:1em;left:1em}h2{font-size:24px}#slot{color:#c8d2cd;font-size:13px}@media(max-width:760px){button{padding:6px 9px;font-size:13px}canvas{height:49vh}h1{font-size:26px}nav{margin:9px 0}.controls{gap:5px}}
+#swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(119px,1fr));gap:12px;margin:16px 0;color:#e6d8bc;font-size:13px}#swatches canvas{width:100%;height:auto;image-rendering:pixelated;cursor:default;border-radius:5px;margin-bottom:6px}#load{gap:4px}#load button{padding:6px 12px}#roof:disabled{opacity:.38;cursor:default}section{padding-top:15px}p{color:#b2c1ba;margin:4px 0}
 </style>
 <main><header><div><small>Model review &nbsp; / &nbsp; 0.12.0</small><h1>Lox<span>Wagon</span></h1></div><div class=tabs id=types><button class=on>Nomad</button><button>Cargo</button></div></header>
 <nav id=views></nav><div id=stage><canvas id=c></canvas><div id=msg>Preparing models…</div></div>
 <div class=controls><label>Load</label><div class=tabs id=load><button>Empty</button><button>Partial</button><button class=on>Full</button></div><span id=slot></span><button id=roof>Hide cover</button><button id=home>Reset view</button></div>
 <footer><div id=note></div><div>Drag to orbit · Scroll to zoom · Shift + drag to pan</div></footer>
-<footer>Offline geometry review.  Materials, lighting and native props are approximations.  Cutaways hide overhead items for inspection.</footer></main>
+<section><small>Surface study &nbsp; / &nbsp; 128 × 128</small><h2>Timber, cloth & hide</h2><p>These original textures are shared with the mod source.  The swatches show unlit color.</p><div id=swatches></div></section><footer>Static preview.  Stock cargo, tools, fur, remaining game materials and lighting are approximations.  Cutaways hide overhead items.</footer></main>
 <script>
 const $=s=>document.getElementById(s),c=$('c'), gl=c.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true});
 const models=@SPANS@;
 const scenes=[
 [['Overview',0,2.59,-.74,-.97,.32,11.45,0,'Plain timber, stock wheels and layered hides.'],
-['Entry',0,2.26,3.24,.23,.14,6.3,0,'Two courses of timber meet the curved sill and split treads.'],
-['Cabin',0,2.92,.57,.26,1.17,8.85,1,'The aisle between the bunk and workbench.'],
+['Entry',0,2.56,3.24,.23,.14,7.1,0,'Single timbers follow the curved wagon bed to the sill.'],
+['Cabin',0,2.92,.57,.26,1.17,9.65,1,'The aisle between the bunk and workbench.'],
 ['Bed',-.75,2.94,-.63,1.44,.81,3.24,1,'Three wolf pelts over a linen mattress and an enclosed platform.'],
 ['Workbench',1.04,3.51,-.03,-1.31,.31,2.23,1,'Three planks, resting tools and a pot suspended from the upper rail.'],
 ['Rear roll',0,4.6,3.4,-.89,.21,3.54,0,'Three points of compression and a visible hide cross-section.'],
 ['Side roll',-1.83,2.65,-.61,-.83,.18,3.21,0,'A second roll with two suspension points.'],
+['Runner',1.38,2.72,3.25,-.37,.25,1.93,0,'The runner and sill end in the same plane.'],
+['Pot',1.28,4.23,-.68,-1.45,.08,1.58,1,'A fixed rope wrap above a free-hanging bail.'],
 ['Spare',2.05,3,.46,1.12,.23,4.25,0,'Loops around the spokes return to the side rail.']],
-[['Overview',0,2.19,-.97,1.06,.36,11.45,0,'The Cargo Wagon retains its automatic full-load cover.'],
-['Load',0,2.92,.56,-.64,.68,9,0,'Change the load to see the bed, intermediate ropes and full cover.'],
+[['Overview',0,2.19,-.73,.89,.35,9.55,0,'The Cargo Wagon retains its automatic full-load cover.'],
+['Load',0,2.92,.56,-.64,.68,7.5,1,'Change the load to see the bed, intermediate ropes and full cover.'],
+['Rear barrels',0,3.02,2.23,.27,.32,4.92,1,'The two large casks rest on four chests.  The full load adds a small cask in the saddle.'],
+['Overhead',0,3,.56,.02,1.54,7.4,1,'Inspect the packing order with the cover lifted.'],
 ['Running gear',1.31,1.26,1.66,1.15,.08,5,0,'Stock wheel profile without the added ironwork.']]];
 let vehicle=0,index=0,fill=2,target,yaw,pitch,radius,cut,hide,ready=false,right,up;
 const add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((r,v,i)=>r+v*b[i],0),cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
 function mark(node,i){[...$(node).children].forEach((b,j)=>b.classList.toggle('on',j===i))}
 function sync(){
  mark('types',vehicle);mark('views',index);mark('load',fill);
- $('slot').textContent=(vehicle?[0,20,32]:[0,13,24])[fill]+' slots occupied';
- $('roof').hidden=!!vehicle;$('roof').textContent=hide?'Show cover':'Hide cover';draw()
+ $('slot').textContent=vehicle?@COUNTS@[fill]+' cargo pieces':[0,13,24][fill]+' slots occupied';
+ $('roof').disabled=!!vehicle&&fill!==7;$('roof').textContent=hide?'Show cover':'Hide cover';draw()
 }
 function go(i){
  index=i;const [name,x,y,z,a,b,r,s,n]=scenes[vehicle][i];target=[x,y,z];yaw=a;pitch=b;radius=r;cut=hide=s;
- if(i===6&&!fill)fill=2;
+ if(!vehicle&&i===6&&!fill)fill=2;
  $('note').textContent=n;sync()
 }
-function change(i){vehicle=i;$('views').replaceChildren();scenes[i].forEach(([name],j)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>go(j);$('views').append(b)});go(0)}
+function change(i){vehicle=i;
+ const options=i?['Empty','1','4','7','13','20','26','31+']:['Empty','Partial','Full'];
+ fill=options.length-1;$('load').replaceChildren();
+ options.forEach((title,j)=>{let b=document.createElement('button');b.textContent=title;b.onclick=()=>{fill=j;sync()};$('load').append(b)});
+ document.querySelector('label').textContent=i?'Slots':'Load';$('views').replaceChildren();scenes[i].forEach(([name],j)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>go(j);$('views').append(b)});go(0)}
 Array.from($('types').children).forEach((b,i)=>b.onclick=()=>change(i));
-Array.from($('load').children).forEach((b,i)=>b.onclick=()=>{fill=i;sync()});
 $('home').onclick=()=>go(index);$('roof').onclick=()=>{hide=!hide;cut=false;sync()};
 let drag;
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,e.shiftKey||e.button===2]};
@@ -61,13 +69,21 @@ uniform mat4 view;
 out vec3 n,p,col;out vec2 uv;
 void main(){n=normal;p=pos/3600.;col=color;uv=st/2000.;gl_Position=view*vec4(p,1.);}`,`
 in vec3 n,p,col;in vec2 uv;out vec4 frag;
+uniform highp sampler2DArray pool;
 uniform int kind;uniform vec3 eye;
 float hash(vec2 x){vec3 t=fract(x.xyx*.1031);t+=dot(t,t.yzx+33.33);return fract((t.x+t.y)*t.z);}
 void main(){
  vec3 N=normalize(n);if(dot(N,eye-p)<0.)N=-N;
  vec2 g=floor(uv*72.);float H=hash(g);
  vec3 base=col;
- if(kind==1){
+ if(kind==16){
+   bool cap=uv.x>1.5;
+   float board=cap?uv.x*6.:uv.x*14.;
+   float r=length(uv-vec2(2.5,.5));
+   base*=.87+.17*hash(vec2(floor(board),1.))+.105*H;
+   if(fract(board)<.043||cap&&abs(r-.39)<.009)base*=.66;
+ }else if(kind>=8)base=texture(pool,vec3(uv,float(kind-8))).rgb;
+ else if(kind==1){
  float line=g.y+floor(sin(g.x*.066+g.y*.08)*1.4);
  base*=.79+.19*hash(vec2(floor(g.x/15.),line))+.09*H+.12*hash(vec2(line,1.));
  }else if(kind==2||kind==6||kind==7){
@@ -87,6 +103,18 @@ void main(){
  if(kind==5)rgb=vec3(1.,.82,.41);
  frag=vec4(rgb,1.);
 }`);
+ const rgb=Uint8Array.from(atob('@POOL@'),x=>x.charCodeAt(0));
+ const tex=gl.createTexture(),t=gl.TEXTURE_2D_ARRAY;gl.bindTexture(t,tex);
+ gl.texImage3D(t,0,gl.RGB8,128,128,8,0,gl.RGB,gl.UNSIGNED_BYTE,rgb);
+ gl.texParameteri(t,gl.TEXTURE_MIN_FILTER,gl.NEAREST_MIPMAP_NEAREST);
+ gl.texParameteri(t,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.generateMipmap(t);
+ @NAMES@.forEach((name,i)=>{
+   let box=document.createElement('div'),tile=document.createElement('canvas');
+   tile.width=tile.height=128;let ctx=tile.getContext('2d'),img=ctx.createImageData(128,128);
+   for(let p=0;p<16384;p++){let j=(i*16384+(127-(p>>7))*128+p%128)*3;
+   img.data.set(rgb.subarray(j,j+3),p*4);img.data[p*4+3]=255}
+   ctx.putImageData(img,0,0);box.append(tile,name);$('swatches').append(box)
+ });
  vao=gl.createVertexArray();gl.bindVertexArray(vao);const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);
  [[3,gl.SHORT,false,0],[3,gl.BYTE,true,6],[3,gl.UNSIGNED_BYTE,true,9],[2,gl.SHORT,false,12]].forEach(([size,t,n,off],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,t,n,16,off)});
  gl.enable(gl.DEPTH_TEST);gl.useProgram(shader);ready=true;$('msg').hidden=true;draw()
@@ -102,11 +130,12 @@ function draw(){
  gl.uniform3fv(gl.getUniformLocation(shader,'eye'),eye);
  const kind=gl.getUniformLocation(shader,'kind');let j=0;
  for(const [count,type,stage,layer,k,tied] of models){
- let max=vehicle?[-1,4,6][fill]:[-1,6,11][fill];
- if((!type||type===vehicle+1)&&stage<=max&&(!tied||stage===max)&&!(layer===1&&hide)&&!(layer===2&&cut&&index!==4||layer===3&&cut&&index!==4)){
+ let max=vehicle?fill-1:[-1,6,11][fill];
+ if((!type||type===vehicle+1)&&stage<=max&&(!tied||stage===max)&&!(layer===1&&hide)&&!(layer===2&&cut&&index!==4&&index!==8||layer===3&&cut&&index!==4&&index!==8)){
  gl.uniform1i(kind,k);gl.drawArrays(gl.TRIANGLES,j,count)}
  j+=count
  }
 }
 window.onresize=draw;change(0);start().catch(e=>{$('msg').textContent=e.message;console.error(e)})
 </script></html>
+

@@ -44,7 +44,10 @@ namespace HaldorWagonMod
                             foreach(var d in Layout.donors)if(d.stage==i){anchor=V(d.center);break;}
                             if(i==3)anchor=new Vector3(1.60f,3.0f,-.59f);
                             anchor.y=Mathf.Max(anchor.y+.28f,2.98f);
-                            parent=NomadMotion.Assembly(g.Root,"CargoMotion"+i,anchor,i==3?10.4f:4.55f,i==3?16.5f:32f,i==3?3.4f:7.2f,i==3?.0208f:.013f,-1f,1.3f);
+                            bool barrel=i==4||i==6;
+                            parent=NomadMotion.Assembly(g.Root,"CargoMotion"+i,anchor,
+                                i==3?14f:barrel?7f:6.2f,i==3?16.5f:barrel?27f:30f,
+                                i==3?3.4f:barrel?5.9f:6.7f,i==3?.024f:.016f,-1f,1.82f);
                         }
                         var stage=ExpeditionGeometry.New(parent,"NomadCargo_"+i);stage.SetActive(false);
                         stages[i]=stage.transform;cargo.Stages[i]=stage;
@@ -53,9 +56,10 @@ namespace HaldorWagonMod
                     var roll=NomadMotion.Assembly(g.Root,"DanglingRearHideRoll",V(Layout.rollPivot),18f,13f,2.6f,.012f,5f);
                     var banner=ExpeditionGeometry.New(g.Root,"StarboardBannerExtension");
                     var assemblies=new Dictionary<string,Transform>{{"cover",cover.transform},{"roll",roll},{"banner",banner.transform}};
+                    assemblies["pot"]=NomadMotion.Assembly(g.Root,"PotMotion",new Vector3(-1.28f,4.482f,-.68f),14f,17f,3.4f,0f,5f,1.4f);
                     foreach(var fixture in Layout.donors)if(fixture.kind=="sparewheel"){
                         var anchor=V(fixture.center)+Vector3.up*.28f;
-                        assemblies["sparewheel"]=NomadMotion.Assembly(g.Root,"SpareWheelMotion",anchor,4.55f,32f,7.2f,.013f,-1f,1.3f);
+                        assemblies["sparewheel"]=NomadMotion.Assembly(g.Root,"SpareWheelMotion",anchor,5.6f,32f,7.2f,.015f,-1f,1.67f);
                     }
                     NomadSpiceRack.Build(g.Root,Layout.herbs,cargo);
                     var natives=new bool[Layout.donors.Length];
@@ -174,3 +178,4 @@ namespace HaldorWagonMod
         private static Vector3 ReadVector(BinaryReader r){return new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());}
     }
 }
+

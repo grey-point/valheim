@@ -8,7 +8,8 @@ from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
 r=Path(__file__).resolve().parents[1]
 data=json.loads((r/'validation/data/layout.json').read_text())
-H=np.load(r/'validation/data/cover.npy')
+import re
+H=np.array(re.findall(r'([\d.]+)f',(r/'src/CargoLayout.cs').read_text().split('CoverHeights={')[1].split('}')[0]),float).reshape(49,25)
 corner=np.array([[x,y,z] for x in [-.5,.5] for y in [-.5,.5] for z in [-.5,.5]])
 rows=[];report=[]
 for stage in range(7):
@@ -39,3 +40,4 @@ lines+=['}','} }']
 (r/'src/CargoCollisionData.cs').write_text('\n'.join(lines)+'\n')
 (r/'validation/data/collision.json').write_text(json.dumps(report,indent=2)+'\n')
 print('Generated',len(rows),'hulls; maximum triangles',max(x['triangles'] for x in report))
+

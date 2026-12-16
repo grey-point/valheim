@@ -36,7 +36,7 @@ def cargo_shapes(data):
     from scipy.spatial import ConvexHull
     for item in data['items']:
         kind = item['kind']
-        if kind[0] == 'C':
+        if kind[0] in 'CP':
             p = np.array(list(np.ndindex((2,2,2))))-.5
         else:
             # Circumscribed, so a taut run clears native barrel hoops.
@@ -101,4 +101,5 @@ def write_details(out, data):
             f.write(struct.pack('<ii',len(v),t.size))
             f.write(v.tobytes())
             f.write(t[:,[0,2,1]].tobytes())
+
 

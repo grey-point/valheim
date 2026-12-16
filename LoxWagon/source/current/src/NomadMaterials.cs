@@ -71,8 +71,37 @@ namespace HaldorWagonMod
                 renderer.sharedMaterials=mats;
             }
         }
+        private static Material[] swatches;
+        internal static Material Swatch(int index,Material fallback)
+        {
+            if(SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null)return fallback;
+            if(swatches!=null&&swatches[index]!=null)return swatches[index];
+            var set=new Material[8];
+            using(var stream=typeof(NomadMaterials).Assembly.GetManifestResourceStream("LoxWagon.Palette"))
+            {
+                if(stream==null||stream.Length!=8*128*128*3)return fallback;
+                using(var reader=new System.IO.BinaryReader(stream))
+                {
+                    var pixels=new Color32[128*128];
+                    for(int i=0;i<set.Length;i++)
+                    {
+                        for(int j=0;j<pixels.Length;j++)
+                            pixels[j]=new Color32(reader.ReadByte(),reader.ReadByte(),reader.ReadByte(),255);
+                        var texture=new Texture2D(128,128,TextureFormat.RGBA32,true){
+                            name="WagonSwatch"+i,wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Point};
+                        texture.SetPixels32(pixels);
+                        texture.Apply(true,true);
+                        set[i]=PlainSurface(texture.name,Color.white);
+                        set[i].mainTexture=texture;
+                    }
+                }
+            }
+            swatches=set;
+            return set[index];
+        }
         internal Material Get(string kind)
         {
+            if(kind.StartsWith("pool",StringComparison.Ordinal))return Swatch(kind[4]-'0',woodPlank);
             if(kind.StartsWith("floorWood",StringComparison.Ordinal))return floorWood[TimberIndex(kind)];
             switch(kind)
             {
@@ -178,3 +207,4 @@ namespace HaldorWagonMod
         }
     }
 }
+

@@ -19,8 +19,8 @@ for q in parts[-4:]:
     q['positions']=(Rotation.from_euler('y',22 if c[0]>1 else -18,degrees=True).apply(points(q)-c)+c).ravel().tolist()
 parts.append(board('Parchment','tool',[-.84,3.287,1.23],[.67,.01,.52],mat='paper'))
 def vessel(x,y,z,r,h,group):
-    a,b=np.meshgrid(np.linspace(0,2*np.pi,15),[0,.14,.5,.86,1,1])
-    t=r*np.array([.90,.95,1,.95,.90,.001])[:,None]
+    a,b=np.meshgrid(np.linspace(0,2*np.pi,15),[0,0,.14,.5,.86,1,1])
+    t=r*np.array([.001,.90,.95,1,.95,.90,.001])[:,None]
     return grid('Staves',group,'woodPlank',np.stack([x+t*np.cos(a),y+h*b,z+t*np.sin(a)],2),None,True,False)
 bread=vessel(.87,3.10,-1.10,.112,.126,'tool')
 bread['positions']=((points(bread)-[.87,0,0])*[1.42,1,1]+[.87,0,0]).ravel().tolist()
@@ -29,23 +29,32 @@ parts.append(bread)
 parts.append(vessel(.46,2.98,-1.38,.084,.2,'tool'))
 parts.append(vessel(-.59,3.29,1.33,.07,.065,'tool'))
 parts[-1]['material']='book0'
+from packing import packing
+from palette import pixels,names
+parts.extend(packing(scene,data))
 for item in data['items']:
+    if item['kind']=='P':continue
     w,h,d=data['sizes'][item['kind']]
     c=np.array(item['position'])*[-1,1,1]
     pitch,yaw,roll=item['angles']
     rot=Rotation.from_euler('YXZ',[-yaw,pitch,-roll],degrees=True)
     if item['kind'][0]=='C':
-        qs=[board('Crate','cargo',[0,0,0],[w,h,d])]
+        qs=[board('Crate','cargo',[0,0,0],[w-.038,h,d-.038])]
         for side in [-1,1]:
             for t in [-1,1]:
-                qs.append(board('Edge','cargo',[side*w*.43,0,t*d*.5],[w*.105,h,.04]))
-                qs.append(board('Edge','cargo',[side*w*.5,t*h*.43,0],[.04,h*.115,d]))
+                qs.append(board('Edge','cargo',[side*w*.43,0,t*(d*.5-.01)],[w*.105,h,.02]))
+                qs.append(board('Edge','cargo',[side*(w*.5-.01),t*h*.43,0],[.02,h*.115,d]))
     else:
         qs=[vessel(0,-h/2,0,w/2,h,'cargo')]
         for y in [-.33,.33]:
             a=np.linspace(0,2*np.pi,15)
-            qs.append(cord('Hoop',np.stack([w*.48*np.cos(a),a*0+h*y,w*.48*np.sin(a)],1),.027,material='iron'))
+            qs.append(cord('Hoop',np.stack([w*.48*np.cos(a),a*0+h*y,w*.48*np.sin(a)],1),min(.023,w*.027),material='iron'))
     for q in qs:
+        if q['name']=='Staves':
+            # Approximate the radial staves and end boards of the in-game barrel.
+            q.update(material='cask')
+            v=points(q)
+            q['uv']=np.c_[v[:,0]/w+.5,v[:,2]/w+.5].ravel().tolist()
         q.update(positions=(rot.apply(points(q))+c).ravel().tolist(),cargo=True,stage=item['stage'])
         parts.append(q)
 shapes=list(cargo_shapes(data))
@@ -58,7 +67,7 @@ u,v=np.meshgrid(np.linspace(0,1,25),np.linspace(0,1,49))
 slack=np.sin(np.minimum(np.min([abs(48*v-j) for j in [3,17,32,45]],axis=0)/7,1)*np.pi/2)
 y+=slack**2*(.033+.018*np.cos(14*u+6*v)+.012*np.sin(24*v-9*u))
 xyz=np.stack([1.62-u*3.24,y,4.59*v-1.73],2)
-parts.append(grid('Load cover','cargo','loxFur',xyz,None,cargo=True,stage=6))
+parts.append(grid('Load cover','cargo','loxFur',xyz,np.stack([u,v],2),cargo=True,stage=6))
 for i in (3,17,32,45):
     z=xyz[i,0,2]
     q=cord('Load rope',np.vstack([[1.735,3.037,z],xyz[i]+[0,.038,0],[-1.735,3.037,z]]),.027)
@@ -78,6 +87,15 @@ for i,q in enumerate(parts):
     if 'native banner' in name:rgb='892e26'
     if m=='bedFur':typ=6
     if m=='rollLoxFur':typ=7
+    if m.startswith('pool'):typ=8+int(m[4])
+    if m=='cask':
+        typ=16;rgb='9a6743'
+        # Use the unrotated barrel dimensions so the end boards run across the head.
+        f=t.ravel()
+        caps=((t.min(1)<15)|(t.max(1)>=90)).repeat(3)
+        stave=np.c_[np.tile(np.linspace(0,1,15),7),np.repeat([0,0,.14,.5,.86,1,1],15)][f]
+        stave[caps]=uv[f[caps]]+[2,0]
+        v=v[f];uv=stave;t=np.arange(len(v)).reshape(-1,3)
     if typ==1:
         axis=np.argmax(np.ptp(v,axis=0))
         uv=v[:,[axis,(axis+1)%3]]*.68
@@ -90,10 +108,13 @@ for i,q in enumerate(parts):
     arr[:,12:16]=(uv[t].reshape(-1,2).clip(-15,15)*2000).astype('<i2').view('u1')
     out.append(arr.tobytes())
     vehicle=0 if g=='base' else 2 if q.get('cargo') else 1
-    layer=1 if q.get('assembly')=='cover' else 2 if g=='frame' or name.startswith(('Hoop ','Small longitudinal','Retractable','PLACEHOLDER native')) else 0
-    if name in ("Pot bail","Pot hanger","Camp pot"):layer=3
+    layer=1 if q.get('assembly')=='cover' or name in ('Load rope','Load cover') else 2 if g=='frame' or name.startswith(('Hoop ','Small longitudinal','Retractable','PLACEHOLDER native')) else 0
+    if name in ("Beam wrap","Pot bail","Pot hanger","Camp pot"):layer=3
     spans.append([t.size,vehicle,q['stage'],layer,typ,int(name=='Tied')])
 import gzip
 html=(root/'scripts/review.html').read_text().replace('@SPANS@',json.dumps(spans)).replace('@MESH@',base64.b64encode(gzip.compress(b''.join(out),compresslevel=4)).decode())
-(root/'LoxWagon-0.12.0-Review.html').write_text(html)
+html=html.replace('@POOL@',base64.b64encode(b''.join(q.tobytes() for q in pixels())).decode()).replace('@NAMES@',json.dumps(names))
+html=html.replace('@COUNTS@',json.dumps([sum(q['stage']<=i for q in data['items']) for i in range(-1,7)]))
+(root/'LoxWagon-0.12.0-Studio.html').write_text(html)
+
 

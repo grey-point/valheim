@@ -50,10 +50,12 @@ namespace HaldorWagonMod
                 }
                 foreach(var item in CargoLayout.Items)
                 {
+                    if(item.Kind=="P"){count++;continue;}
                     var selected=item.Kind[0]=='C'?crate:barrel;
                     if(selected==null)continue;
                     PlaceFixed(selected,stages[item.Stage],item);count++;
                 }
+                AddPacking(stages,crate.Parts[0].Materials.FirstOrDefault());
                 WagonCollision.BuildCargo(stages);
                 try { WagonCarving.AddLashings(stages); }
                 catch(Exception e) { HaldorWagonPlugin.Log.LogWarning("Load lashings unavailable: "+e.Message); }
@@ -63,6 +65,33 @@ namespace HaldorWagonMod
                 HaldorWagonPlugin.Log.LogDebug("Cargo ready: "+count+" fixed-size props; full-load cover stage is 95% (31-32 occupied slots). See canvas log for construction status.");
             }
             catch { UnityEngine.Object.DestroyImmediate(root);throw; }
+        }
+
+        // Chocks and tied bales are batched by cumulative stage and finish.
+        private static void AddPacking(Transform[] stages,Material fallback)
+        {
+            if(SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null)return;
+            using(var stream=typeof(WagonCargo).Assembly.GetManifestResourceStream("LoxWagon.Packing"))
+            using(var reader=new System.IO.BinaryReader(stream))
+            {
+                int batches=reader.ReadInt32();
+                for(int b=0;b<batches;b++)
+                {
+                    int level=reader.ReadInt32(),kind=reader.ReadInt32(),count=reader.ReadInt32();
+                    if(count<=0||count>=65536||count%3!=0)throw new System.IO.InvalidDataException("Cargo batch size");
+                    var vertices=new Vector3[count];
+                    var uv=new Vector2[count];
+                    for(int i=0;i<count;i++)
+                    {
+                        vertices[i]=new Vector3(reader.ReadSingle(),reader.ReadSingle(),reader.ReadSingle());
+                        uv[i]=new Vector2(reader.ReadSingle(),reader.ReadSingle());
+                    }
+                    var mesh=new Mesh{name="LoadPacking",vertices=vertices,uv=uv,triangles=Enumerable.Range(0,count).ToArray()};
+                    mesh.RecalculateNormals();mesh.RecalculateBounds();mesh.RecalculateTangents();
+                    var mat=kind<0?WagonLashings.NativeRope:NomadMaterials.Swatch(kind,fallback);
+                    ExpeditionGeometry.Render(stages[level],"LoadPacking",mesh,mat!=null?mat:fallback);
+                }
+            }
         }
 
         private static void PlaceFixed(Model model,Transform stage,CargoLayout.Item item)
@@ -170,3 +199,4 @@ namespace HaldorWagonMod
         }
     }
 }
+

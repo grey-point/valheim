@@ -57,16 +57,11 @@ def fit_floor(scene,planes):
     for i,(a,b) in enumerate(zip(cuts,cuts[1:])):
         p.append(board(f'Deck {i}','floor',[0,2.305,(a+b)/2],[2.38,.15,b-a-.004],planes))
     for sign in [-1,1]:
-        # Both courses end flush inside the tub lip. Same rake on both.
-        for i,(low,high) in enumerate([(2.355,2.69),(2.694,3.04)]):
-            start,end=-1.89,3.302
-            xyz=[]
-            for y,inset in [(low,.009),(low+.009,0),(high-.009,0),(high,.009)]:
-                inner=1.147+.396*(y-2.38)+inset
-                for x in (inner,inner+.33):
-                    for z in (start,end):
-                        xyz.append([sign*x,y,z])
-            p.append(solid(f'Chine {sign} {i}','filler',xyz,planes))
+        # Continuous timber with a single flush cut at the sill.
+        profile=[(1.138,2.357),(1.15,2.35),(1.48,2.35),(1.76,2.995),
+                 (1.758,3.048),(1.728,3.077),(1.355,3.077),(1.327,3.047)]
+        xyz=[[sign*x,y,z] for x,y in profile for z in [-2.038,3.312]]
+        p.append(solid(f'Scribed runner {sign}','filler',xyz,planes))
     p.append(board('Sill riser','filler',[0,2.11,3.246],[2.36,.52,.132],planes))
     for i,y in enumerate(scene['measurements']['stepTop']):
         for j in range(2):
@@ -185,25 +180,33 @@ def roll(p,rear):
         p.append(grid(('Rear ' if rear else 'Port ')+mat,'fabric',mat,v,uv,**opts))
     for j in [0,-1]:
         rim=xyz[:,j]+delta[:,j]*(r[:,j,None]-.003)
-        v=np.vstack([xyz[:,j].mean(0),rim])
-        t=[[0,i,i+1] for i in range(1,len(rim))]
-        if j==-1:t=np.array(t)[:,::-1]
-        p.append(part('Hide section','fabric','rolledEnds',v,t,.5+(v-v[0])[:,[side,up]]/(radius*2.15),**opts))
+        c=xyz[:-1,j].mean(0)
+        v=[]
+        for f,offset in [(1,0),(.935,-.004),(.905,-.015),(.69,-.009),(.655,-.019),(.39,-.014),(.35,-.026),(.115,-.026),(.07,-.042)]:
+            ring=c+(rim-c)*f
+            ring[:,axis]+=(1 if j else -1)*(offset+.003*np.sin(3*a[:,j]+8*f))
+            v.append(ring)
+        v=np.array(v)
+        uv=.5+(v-c)[:,:,[side,up]]/(radius*2.22)
+        q=grid('Hide section','fabric','rolledEnds',v,uv,j==-1,False,**opts)
+        base=v.size//3-len(rim)
+        for k in range(1,len(rim)-2):
+            tri=[base,base+k,base+k+1]
+            q['indices']+=tri[::-1] if j else tri
+        p.append(q)
 
 def pantry(p,cord):
-    # Hanging bale and short hitch over the higher starboard longitudinal.
-    x,z=1.054,-.44
+    x,z=1.28,-.68
     a=np.linspace(0,np.pi,15)
-    p.append(cord('Pot bail',np.stack([x+0*a,3.856+.206*np.sin(a),z+.192*np.cos(a)],1),.012,material='iron'))
-    path=[[x,4.057,z],[1.25,4.477,z-.016]]
-    path.extend([[1.28+.085*np.sin(t),4.56-.085*np.cos(t),z-.016+.032*t/(2*np.pi)] for t in np.linspace(0,2*np.pi,14)])
-    path.extend([[x,4.057,z+.018],[x,4.045,z],[x,4.057,z-.016]])
-    p.append(cord('Pot hanger',path,.013))
+    p.append(cord('Pot bail',np.stack([x+0*a,4.036+.184*np.sin(a),z+.162*np.cos(a)],1),.012,'pot',material='iron'))
+    t=np.linspace(0,4*np.pi,31)
+    p.append(cord('Beam wrap',np.stack([x+.078*np.sin(t),4.56-.078*np.cos(t),z-.024+.048*t/(4*np.pi)],1),.014))
+    p.append(cord('Pot hanger',[[x-.013,4.486,z],[x-.013,4.215,z],[x,4.196,z],[x+.013,4.215,z],[x+.013,4.486,z]],.011,'pot'))
     # Render-only bowl in native iron. A shallow bowl fits below the pole without a cooking station frame.
     profile=np.array([[.001,-.18],[.10,-.16],[.177,-.096],[.19,-.027],[.2,-.012],[.198,0],[.173,0],[.169,-.07],[.09,-.14],[.001,-.15]])
     a,r=np.meshgrid(np.linspace(0,2*np.pi,17),profile[:,0])
-    v=np.stack([x+r*np.cos(a),3.88+profile[:,1,None]+a*0,z+r*np.sin(a)],2)
-    p.append(grid('Camp pot','interior','iron',v,None,True,False))
+    v=np.stack([x+.85*r*np.cos(a),4.055+.84*profile[:,1,None]+a*0,z+.85*r*np.sin(a)],2)
+    p.append(grid('Camp pot','interior','iron',v,None,True,False,assembly='pot'))
     for i in range(3):
         p.append(board('Bound provisions '+str(i),'interior',[-.86,3.50+i*.047,2.23],[.35,.045,.256],mat='cloth',stage=2))
     for x in [-.965,-.755]:
@@ -212,7 +215,7 @@ def pantry(p,cord):
 def refit(scene):
     p=scene['parts']
     planes=tub_planes(p)
-    p[:]=[q for q in p if q['group'] not in ('floor','filler','bedWood','bedFur','workbench')
+    p[:]=[q for q in p if q['group'] not in ('floor','filler','bedWood','bedFur','workbench') and not q['name'].startswith('Fitted side mounting rail')
           and not q['name'].startswith(('Travel bed','Workbench rear','Rear tread','Rear floor underside','Notched rectangular','Left exterior rolled','Rear roll rolled','Rear roll lox','Loose rear weather','Rear roll opaque'))]
     for q in p:
         if q['name'].startswith('Book '):q['stage']=1 if q['name'].startswith(('Book pages 0','Book leather board 0','Book bound spine 0')) else 2
@@ -229,4 +232,7 @@ def refit(scene):
     roll(p,True)
     roll(p,False)
     pantry(p,cord)
+    from palette import finish_surfaces
+    finish_surfaces(p)
+
 
