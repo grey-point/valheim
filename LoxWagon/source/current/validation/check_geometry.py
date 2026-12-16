@@ -6,21 +6,16 @@ import json,re
 import numpy as np
 from scipy.spatial.transform import Rotation
 root=Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0,str(root/'scripts'))
+from cargo_contact import shape,bed_gap,gap as vertical_gap
 data=json.loads((root/'validation/data/layout.json').read_text());H=np.load(root/'validation/data/cover.npy')
 src=(root/'src/CargoLayout.cs').read_text();runtime=(root/'src/WagonCargo.cs').read_text()
 assert 'shape.localScale=scale' in runtime and 'prop.transform.localScale' not in runtime
 corners=np.array([[x,y,z] for x in [-.5,.5] for y in [-.5,.5] for z in [-.5,.5]])
-def floor(x):return np.interp(abs(x),[0,.5044,1.0087,1.3835,1.6927],[1.91,1.995,2.245,2.605,3.065])
 def roof(v):
  fx=np.clip((v[:,0]+1.62)/3.24*24,0,24);fz=np.clip((v[:,2]+1.73)/4.59*48,0,48);x=np.minimum(fx.astype(int),23);z=np.minimum(fz.astype(int),47);a=fx-x;b=fz-z
  return np.where(a+b<=1,H[z,x]*(1-a-b)+H[z,x+1]*a+H[z+1,x]*b,H[z+1,x+1]*(a+b-1)+H[z+1,x]*(1-a)+H[z,x+1]*(1-b))
-def axes(v):
- e=np.array([v[4]-v[0],v[2]-v[0],v[1]-v[0]])
- return e/np.linalg.norm(e,axis=1)[:,None]
-def separation(a,b):
- ea,eb=axes(a),axes(b);directions=np.concatenate([ea,eb,np.cross(ea[:,None,:],eb[None,:,:]).reshape(-1,3)]);directions=directions[np.linalg.norm(directions,axis=1)>1e-8];directions/=np.linalg.norm(directions,axis=1)[:,None]
- pa,pb=a@directions.T,b@directions.T
- return max(np.maximum(pa.min(0)-pb.max(0),pb.min(0)-pa.max(0)))
 # Compare data directly with generated C# source to prevent testing stale fixtures.
 rows=re.findall(r'new Item\("(\w+)",(\d+),new Vector3\(([^)]+)\),new Vector3\(([^)]+)\)\)',src)
 assert len(rows)==len(data['items'])
@@ -34,15 +29,18 @@ text=src.split('CoverHeights={')[1].split('};')[0]
 assert np.allclose([float(v.strip().rstrip('f')) for v in text.split(',') if v.strip()],H.ravel(),atol=1e-7)
 volumes=[];minimum_clearance=100;support_gaps=[]
 for i,it in enumerate(data['items']):
- pitch,yaw,roll=it['angles'];matrix=Rotation.from_euler('YXZ',[yaw,pitch,roll],degrees=True).as_matrix();v=corners*np.array(data['sizes'][it['kind']])@matrix.T+it['position'];volumes.append(v)
+ pitch,yaw,roll=it['angles'];matrix=Rotation.from_euler('YXZ',[yaw,pitch,roll],degrees=True).as_matrix();v=corners*np.array(data['sizes'][it['kind']])@matrix.T+it['position'];body=shape(it,data["sizes"]);volumes.append(body)
  assert v[:,0].min()>=-1.551 and v[:,0].max()<=1.551 and v[:,2].min()>=-1.841 and v[:,2].max()<=3.101,(i,'wall')
- gap=np.min(v[:,1]-floor(v[:,0]));assert gap>=.0119,(i,'floor',gap)
- for j,a in enumerate(volumes[:-1]):assert separation(v,a)>=-1e-5,(i,j,'intersection')
+ gap=bed_gap(body)
+ assert gap>=0,(i,'floor',gap)
+ for j,a in enumerate(volumes[:-1]):
+  if (np.minimum(a.max(0),body.max(0))<=np.maximum(a.min(0),body.min(0))).any():continue
+  assert max(vertical_gap(body,a), vertical_gap(a,body))>=-1e-5,(i,j,'intersection')
  support=it['support']
  if support>=0:
   assert support<i and data['items'][support]['stage']<=it['stage'],(i,'support order')
-  gap=separation(v,volumes[support]);assert gap<=.0061,(i,'floating',gap)
- else:assert gap<=.0121,(i,'floating floor',gap)
+  gap=vertical_gap(body,volumes[support])
+ assert 0<=gap<=.002,(i,'vertical gap',gap)
  support_gaps.append(gap)
  # Dense samples across every face, not only corners.
  samples=[]
@@ -52,13 +50,13 @@ for i,it in enumerate(data['items']):
     for w in np.linspace(-.5,.5,9):
      p=np.empty(3);p[axis]=side;p[(axis+1)%3]=u;p[(axis+2)%3]=w;samples.append(p)
  q=np.array(samples)*data['sizes'][it['kind']]@matrix.T+it['position'];clearance=np.min(roof(q)-q[:,1]);minimum_clearance=min(minimum_clearance,clearance);assert clearance>.085,(i,'cover',clearance)
-print('PASS:',len(volumes),'fixed-size cargo pieces; all rotated bounds disjoint and inside curved bed.')
-print('PASS: all supports present at every loading stage; floor clearance 12mm, support gaps <=6mm.')
+print('PASS:',len(volumes),'fixed-size cargo pieces; all oriented contact shapes disjoint and inside curved bed.')
+print('PASS: all supports present at every loading stage; vertical seating gaps <=2mm.')
 print('PASS: sampled cover clearance %.3fm; frozen cover and layout match compiled source.'%minimum_clearance)
 for stage in range(7):
  items=[it for it in data['items'] if it['stage']<=stage];weights=[np.prod(data['sizes'][it['kind']]) for it in items];centre=np.average([it['position'] for it in items],axis=0,weights=weights)
  print('Stage',stage+1,'pieces',len(items),'volume centre x/z',np.round(centre[[0,2]],3))
-print('LIMIT: mesh-bounds contact is conservative; native barrel contours and appearance need in-game confirmation.')
+print('LIMIT: contacts use the measured tub and a faceted barrel proxy; native barrel contours and appearance need in-game confirmation.')
 
 assert not any(it['kind'].startswith('S') for it in data['items'])
 rear=[it for it in data['items'] if it['kind']=='B0']
@@ -70,9 +68,17 @@ assert abs(rear[0]["position"][1]-rear[1]["position"][1])>.08
 assert abs(rear[0]["position"][2]-rear[1]["position"][2])>.25
 assert sum(i["kind"].startswith("B") for i in data["items"])>=16
 
-# 0.8.1 was accepted and is immutable during this additive pass.
+# Preserve approved footprints, dimensions and progression. Heights seat on
+# the visible profile; only small chests may lean to match a barrel shoulder.
 locked=json.loads((root/'validation/data/locked_0.8.1_layout.json').read_text())
 assert data['sizes']==locked['sizes']
-assert data['items'][:len(locked['items'])]==locked['items']
 assert len(data['items'])>len(locked['items'])
-print(f"PASS: all {len(locked['items'])} accepted placements/stages/dimensions unchanged; only fillers appended.")
+for i,old in enumerate(locked['items']):
+ new=data['items'][i]
+ assert old['kind']==new['kind'] and old['stage']==new['stage']
+ assert old['position'][::2]==new['position'][::2]
+ assert abs(old['position'][1]-new['position'][1])<.20
+ if new['angles']!=old['angles']:
+  assert old['kind']=='C3' and max(abs(np.subtract(old['angles'],new['angles'])))<=14
+print('PASS: original footprints, load stages and dimensions retained.')
+

@@ -5,19 +5,17 @@ from pathlib import Path
 import json
 import numpy as np
 from scipy.spatial import ConvexHull
-from scipy.spatial.transform import Rotation
+from cargo_contact import shape
 r=Path(__file__).resolve().parents[1]
 data=json.loads((r/'validation/data/layout.json').read_text())
 H=np.load(r/'validation/data/cover.npy')
-corner=np.array([[x,y,z] for x in [-.5,.5] for y in [-.5,.5] for z in [-.5,.5]])
 rows=[];report=[]
 for stage in range(7):
  for bay in range(2):
   points=[]
   for it in data['items']:
    if it['stage']!=stage or (it['position'][2]>=.6)!=bool(bay):continue
-   pitch,yaw,roll=it['angles'];rot=Rotation.from_euler('YXZ',[yaw,pitch,roll],degrees=True)
-   points.extend(rot.apply(corner*data['sizes'][it['kind']])+it['position'])
+   points.extend(shape(it,data['sizes']))
   if not points:continue
   rows.append((stage,f'CargoHull{stage}_{bay}',np.array(points)))
 # Full cover: sample every row and five transverse profile landmarks. Convex

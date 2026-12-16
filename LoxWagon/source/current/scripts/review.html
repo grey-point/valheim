@@ -86,7 +86,7 @@ void main(){
    if(fract(st.y*6.)<.041)base*=.63;
  }else if(kind==16){
    bool cap=uv.x>1.5;
-   float board=cap?uv.x*6.:uv.x*14.;
+   float board=cap?uv.x*6.:uv.x*16.;
    float r=length(uv-vec2(2.5,.5));
    vec2 st=cap?uv.yx:uv.yx*vec2(1.,2.2);
    base=mix(base,texture(pool,vec3(st,0.)).rgb,.42);

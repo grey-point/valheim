@@ -37,7 +37,7 @@ for number,item in enumerate(data['items']):
     rot=Rotation.from_euler('YXZ',[-yaw,pitch,-roll],degrees=True)
     if item['kind'][0]=='C':
         # Keep proxy trim inside the stock prop envelope.
-        qs=[board('Crate','cargo',[0,0,0],[w-.049,h-.015,d-.049])]
+        qs=[board('Crate','cargo',[0,0,0],[w-.012,h-.002,d-.012])]
         for j in [-1,1]:
             for y in [-1,1]:
                 qs.append(board('Edge','cargo',[0,y*h*.423,j*(d*.5-.013)],[w*.749,h*.136,.024]))
@@ -48,8 +48,13 @@ for number,item in enumerate(data['items']):
     else:
         qs=[vessel(0,-h/2,0,w/2,h,'cargo')]
         for y in [-.33,.33]:
-            a=np.linspace(0,2*np.pi,15)
-            qs.append(cord('Hoop',np.stack([w*.48*np.cos(a),a*0+h*y,w*.48*np.sin(a)],1),min(.023,w*.027),material='iron'))
+            a=np.linspace(0,2*np.pi,17)
+            qs.append(cord('Hoop',np.stack([w*.48*np.cos(a),a*0+h*y,w*.48*np.sin(a)],1),w*.013,material='iron'))
+    if item['kind'][0]=='B':
+        # Align the head, shoulder and belly samples with the contact profile.
+        a,b=np.meshgrid(np.linspace(0,2*np.pi,17),[0,0,.17,.5,.83,1,1])
+        t=w*np.array([.001,.45,.485,.5,.485,.45,.001])[:,None]
+        qs[0]=grid('Staves','cargo','woodPlank',np.stack([t*np.cos(a),h*(b-.5),t*np.sin(a)],2),None,True,False)
     for q in qs:
         q['tone']=number
         if q['name']=='Crate':
@@ -102,8 +107,8 @@ for i,q in enumerate(parts):
         typ=16;rgb=['846044','805b39','926845','75523e'][q['tone']%4]
         # Use the unrotated barrel dimensions so the end boards run across the head.
         f=t.ravel()
-        caps=((t.min(1)<15)|(t.max(1)>=90)).repeat(3)
-        stave=np.c_[np.tile(np.linspace(0,1,15),7),np.repeat([0,0,.14,.5,.86,1,1],15)][f]
+        caps=((t.min(1)<17)|(t.max(1)>=102)).repeat(3)
+        stave=np.c_[np.tile(np.linspace(0,1,17),7),np.repeat([0,0,.14,.5,.86,1,1],17)][f]
         stave[caps]=uv[f[caps]]+[2,0]
         v=v[f];uv=stave;t=np.arange(len(v)).reshape(-1,3)
     if name=='Crate':
@@ -130,6 +135,6 @@ import gzip
 html=(root/'scripts/review.html').read_text().replace('@SPANS@',json.dumps(spans)).replace('@MESH@',base64.b64encode(gzip.compress(b''.join(out),compresslevel=4)).decode())
 html=html.replace('@POOL@',base64.b64encode(b''.join(q.tobytes() for q in pixels())).decode()).replace('@NAMES@',json.dumps(names))
 html=html.replace('@COUNTS@',json.dumps([sum(q['stage']<=i for q in data['items']) for i in range(-1,7)]))
-(root/'LoxWagon-0.12.0-Refit.html').write_text(html)
+(root/'LoxWagon-0.12.0-Settled.html').write_text(html)
 
 

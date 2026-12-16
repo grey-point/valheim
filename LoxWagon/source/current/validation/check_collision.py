@@ -5,6 +5,9 @@ import numpy as np
 from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
 r=Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0,str(r/'scripts'))
+from cargo_contact import shape,bed_gap
 s=(r/'src/CargoCollisionData.cs').read_text()
 rows=re.findall(r'Hull\(stages\[(\d)\],"([^"]+)",new Vector3\[\]\{(.*?)\},new int\[\]\{(.*?)\}\)',s)
 assert len(rows)==len(json.loads((r/"validation/data/collision.json").read_text()))
@@ -22,12 +25,11 @@ for stage,name,vs,ts in rows:
   for a,b in zip(face,np.roll(face,-1)):
    key=tuple(sorted((int(a),int(b))));edges[key]=edges.get(key,0)+1
  assert set(edges.values())=={2},name
- assert v[:,1].min()>1.9 and v[:,0].min()>=-1.63 and v[:,0].max()<=1.63
+ assert bed_gap(v)>=-1e-6 and v[:,0].min()>=-1.63 and v[:,0].max()<=1.63
  hulls[name]=ConvexHull(v)
 data=json.loads((r/'validation/data/layout.json').read_text())
-corner=np.array([[x,y,z] for x in [-.5,.5] for y in [-.5,.5] for z in [-.5,.5]])
 for it in data['items']:
- pitch,yaw,roll=it['angles'];v=Rotation.from_euler('YXZ',[yaw,pitch,roll],degrees=True).apply(corner*data['sizes'][it['kind']])+it['position']
+ v=shape(it,data['sizes'])
  h=hulls[f"CargoHull{it['stage']}_{int(it['position'][2]>=.6)}"]
  assert (v@h.equations[:,:3].T+h.equations[:,3]<=3e-6).all()
 # Recovery applies one root rigid transform to all rest-frame body poses.
@@ -44,3 +46,4 @@ for check in ['!net.IsOwner()','GetOwner()!=sender','!Near(player)','controller.
  assert check in recovery,check
 assert recovery.index('if(!chassis.RecoveryClear(position,rotation))')<recovery.index('chassis.RecoverUpright(position,rotation);')
 print(f'PASS: {len(rows)} closed outward convex hulls; all {len(data["items"])} cargo bounds enclosed at their own stages; rigid recovery geometry and authority/clearance source guards.')
+
