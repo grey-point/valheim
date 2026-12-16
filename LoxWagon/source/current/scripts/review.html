@@ -17,15 +17,17 @@ const scenes=[
 ['Cabin',0,2.92,.57,.26,1.17,9.65,1,'The aisle between the bunk and workbench.'],
 ['Bed',-.75,2.94,-.63,1.44,.81,3.24,1,'Three wolf pelts over a linen mattress and an enclosed platform.'],
 ['Workbench',1.04,3.51,-.03,-1.31,.31,2.23,1,'Three planks, resting tools and a pot suspended from the upper rail.'],
-['Rear roll',0,4.6,3.4,-.89,.21,3.54,0,'Three points of compression and a visible hide cross-section.'],
-['Side roll',-1.83,2.65,-.61,-.83,.18,3.21,0,'A second roll with two suspension points.'],
+['Rear roll',-.75,4.6,3.4,-1.11,.19,2.29,0,'Three points of compression and a visible hide cross-section.'],
+['Side roll',-1.83,2.65,-1.48,-2.23,.13,2.48,0,'A second roll with two suspension points.'],
 ['Runner',1.38,2.72,3.25,-.37,.25,1.93,0,'The runner and sill end in the same plane.'],
 ['Pot',1.28,4.23,-.68,-1.45,.08,1.58,1,'A fixed rope wrap above a free-hanging bail.'],
 ['Spare',2.05,3,.46,1.12,.23,4.25,0,'Loops around the spokes return to the side rail.']],
 [['Overview',0,2.19,-.73,.89,.35,9.55,0,'The Cargo Wagon retains its automatic full-load cover.'],
 ['Load',0,2.92,.56,-.64,.68,7.5,1,'Change the load to see the bed, intermediate ropes and full cover.'],
-['Rear barrels',0,3.02,2.23,.27,.32,4.92,1,'The two large casks rest on four chests.  The full load adds a small cask in the saddle.'],
+['Rear barrels',0,3.02,2.23,.27,.32,4.92,1,'Two staggered casks sit above smaller goods packed into the curve of the bed.'],
 ['Overhead',0,3,.56,.02,1.54,7.4,1,'Inspect the packing order with the cover lifted.'],
+['Profile',0,2.65,.6,1.57,.10,7.7,0,'The original canopy line, with the heavy load visible below it.'],
+['Front',0,3.1,-.76,2.89,.37,5.95,1,'The forward load behind the bench.'],
 ['Running gear',1.31,1.26,1.66,1.15,.08,5,0,'Stock wheel profile without the added ironwork.']]];
 let vehicle=0,index=0,fill=2,target,yaw,pitch,radius,cut,hide,ready=false,right,up;
 const add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((r,v,i)=>r+v*b[i],0),cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
@@ -76,11 +78,19 @@ void main(){
  vec3 N=normalize(n);if(dot(N,eye-p)<0.)N=-N;
  vec2 g=floor(uv*72.);float H=hash(g);
  vec3 base=col;
- if(kind==16){
+ if(kind==17){
+   vec2 st=uv;
+   float plank=floor(st.y*6.);
+   vec3 timber=texture(pool,vec3(st*vec2(.86,.68)+vec2(plank*.173,0.),0.)).rgb;
+   base=mix(base,timber,.56)*(.89+.14*hash(vec2(plank,3.)));
+   if(fract(st.y*6.)<.041)base*=.63;
+ }else if(kind==16){
    bool cap=uv.x>1.5;
    float board=cap?uv.x*6.:uv.x*14.;
    float r=length(uv-vec2(2.5,.5));
-   base*=.87+.17*hash(vec2(floor(board),1.))+.105*H;
+   vec2 st=cap?uv.yx:uv.yx*vec2(1.,2.2);
+   base=mix(base,texture(pool,vec3(st,0.)).rgb,.42);
+   base*=.88+.17*hash(vec2(floor(board),1.))+.072*H;
    if(fract(board)<.043||cap&&abs(r-.39)<.009)base*=.66;
  }else if(kind>=8)base=texture(pool,vec3(uv,float(kind-8))).rgb;
  else if(kind==1){
@@ -136,6 +146,6 @@ function draw(){
  j+=count
  }
 }
-window.onresize=draw;change(0);start().catch(e=>{$('msg').textContent=e.message;console.error(e)})
+window.onresize=draw;change(1);start().catch(e=>{$('msg').textContent=e.message;console.error(e)})
 </script></html>
 

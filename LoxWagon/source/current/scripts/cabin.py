@@ -193,6 +193,17 @@ def roll(p,rear):
         for k in range(1,len(rim)-2):
             tri=[base,base+k,base+k+1]
             q['indices']+=tri[::-1] if j else tri
+        # Keep the same recessed profile, but roll the shading over its lips
+        # instead of drawing a hard black ring around each change in slope.
+        outward=np.eye(3)[axis]*(1 if j else -1)
+        verts=v.reshape(-1,3)
+        t=np.reshape(q['indices'],(-1,3))
+        a0,b0,c0=verts[t].transpose(1,0,2)
+        n=np.zeros_like(verts)
+        for col in t.T:np.add.at(n,col,np.cross(b0-a0,c0-a0))
+        for seam in range(0,len(n),len(rim)):
+            n[seam]=n[seam+len(rim)-1]=n[seam]+n[seam+len(rim)-1]
+        q['normals']=unit(.53*unit(n)+.47*outward).ravel().tolist()
         p.append(q)
 
 def pantry(p,cord):

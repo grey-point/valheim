@@ -6,7 +6,7 @@ names=['Rough timber','Floor planks','Fine wood','Worn bench','End grain','Linen
 def pixels():
     rng=np.random.default_rng(472)
     y,x=np.mgrid[:128,:128]
-    for i,color in enumerate([(121,83,55),(155,111,72),(174,128,79),(144,98,63),(133,91,59),(181,171,148),(119,76,49),(177,139,96)]):
+    for i,color in enumerate([(121,83,55),(155,111,72),(174,128,79),(144,98,63),(133,91,59),(181,171,148),(119,76,49),(146,112,85)]):
         def noise(a,b):
             q=gaussian_filter(rng.normal(size=x.shape),(a,b),mode='wrap')
             return q/q.std()
@@ -33,9 +33,18 @@ def pixels():
         elif i==5:v=.98+.04*grain+.06*noise(5,5)+.024*((x+y)%2)
         elif i==6:v=.99+.055*grain+.08*noise(5,6)+.04*noise(1,4)
         else:
-            a=np.arctan2(y-64,x-64);r=np.hypot(x-64,y-64)+1.2*np.cos(4*a)
-            f=(r/20-a/(np.pi*2))%1
-            v=.94+.05*grain-.19*(f<.13)+.065*((f>.13)&(f<.26))-.38*np.exp(-r*r/44)
+            # Soft leather folds. Broken lips fade into the recessed geometry.
+            X,Y=(x-64)/60,(y-64)/60
+            a=np.arctan2(Y,X)
+            r=np.hypot(X,Y)
+            v=.95+.032*grain+.037*noise(3,5)+.029*noise(1,2)
+            v-=.38*np.exp(-((X+.03)**2/.026+(Y-.025)**2/.013))
+            for radius,phase,start in [(.36,.4,-.5),(.665,2.2,2.9),(.912,4.,1.65)]:
+                delta=r-radius-.035*np.cos(2*a+phase)-.016*np.sin(5*a-phase)
+                opacity=np.clip((.86-np.cos(a-start))*1.35,0,1)
+                v+=opacity*(.064*np.exp(-((delta-.031)/.031)**2)
+                            -.195*np.exp(-((delta+.019)/.046)**2))
+            v-=.09*np.clip((r-.88)*9,0,1)
         yield (v[:,:,None]*color).clip(0,255).astype('uint8')
 
 def finish_surfaces(parts):

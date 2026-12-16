@@ -18,9 +18,7 @@ out_dir.mkdir(exist_ok=True)
 write_details(out_dir/'carving.bin', json.loads((root/'validation/data/layout.json').read_text()))
 scene=json.loads((root/'assets/nomad-scene.json').read_text())
 from palette import pixels
-from packing import bake
 (out_dir/'palette.bin').write_bytes(b''.join(q.tobytes() for q in pixels()))
-bake(out_dir/'packing.bin',scene,json.loads((root/'validation/data/layout.json').read_text()))
 params=scene['params'];layout=scene['runtime'];batches={};exposure=CanopyExposure(scene)
 def collider(name,center,size,angles=(0,0,0)):
     return dict(name=name,center=list(center),size=list(size),angles=list(angles))

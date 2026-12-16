@@ -29,17 +29,18 @@ parts.append(bread)
 parts.append(vessel(.46,2.98,-1.38,.084,.2,'tool'))
 parts.append(vessel(-.59,3.29,1.33,.07,.065,'tool'))
 parts[-1]['material']='book0'
-from packing import packing
 from palette import pixels,names
-parts.extend(packing(scene,data))
-for item in data['items']:
-    if item['kind']=='P':continue
+for number,item in enumerate(data['items']):
     w,h,d=data['sizes'][item['kind']]
     c=np.array(item['position'])*[-1,1,1]
     pitch,yaw,roll=item['angles']
     rot=Rotation.from_euler('YXZ',[-yaw,pitch,-roll],degrees=True)
     if item['kind'][0]=='C':
-        qs=[board('Crate','cargo',[0,0,0],[w-.038,h,d-.038])]
+        # Keep proxy trim inside the stock prop envelope.
+        qs=[board('Crate','cargo',[0,0,0],[w-.049,h-.015,d-.049])]
+        for j in [-1,1]:
+            for y in [-1,1]:
+                qs.append(board('Edge','cargo',[0,y*h*.423,j*(d*.5-.013)],[w*.749,h*.136,.024]))
         for side in [-1,1]:
             for t in [-1,1]:
                 qs.append(board('Edge','cargo',[side*w*.43,0,t*(d*.5-.01)],[w*.105,h,.02]))
@@ -50,6 +51,15 @@ for item in data['items']:
             a=np.linspace(0,2*np.pi,15)
             qs.append(cord('Hoop',np.stack([w*.48*np.cos(a),a*0+h*y,w*.48*np.sin(a)],1),min(.023,w*.027),material='iron'))
     for q in qs:
+        q['tone']=number
+        if q['name']=='Crate':
+            t=np.reshape(q['indices'],(-1,3))
+            v=points(q)[t]
+            axis=np.argmax(abs(np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0])),axis=1)
+            uv=np.zeros((*v.shape[:2],2))
+            for j,pair in enumerate([[2,1],[0,2],[0,1]]):
+                uv[axis==j]=v[axis==j][:,:,pair]+[.31*number%1,.179*number%1]
+            q.update(positions=v.ravel().tolist(),indices=list(range(v.size//3)),uv=uv.ravel().tolist())
         if q['name']=='Staves':
             # Approximate the radial staves and end boards of the in-game barrel.
             q.update(material='cask')
@@ -89,13 +99,16 @@ for i,q in enumerate(parts):
     if m=='rollLoxFur':typ=7
     if m.startswith('pool'):typ=8+int(m[4])
     if m=='cask':
-        typ=16;rgb='9a6743'
+        typ=16;rgb=['846044','805b39','926845','75523e'][q['tone']%4]
         # Use the unrotated barrel dimensions so the end boards run across the head.
         f=t.ravel()
         caps=((t.min(1)<15)|(t.max(1)>=90)).repeat(3)
         stave=np.c_[np.tile(np.linspace(0,1,15),7),np.repeat([0,0,.14,.5,.86,1,1],15)][f]
         stave[caps]=uv[f[caps]]+[2,0]
         v=v[f];uv=stave;t=np.arange(len(v)).reshape(-1,3)
+    if name=='Crate':
+        typ=17;rgb=['816146','976f4a','73604a','74543b','8a6345'][q['tone']%5]
+    if name=='Edge':rgb=['8a684a','9d7957','856949'][q['tone']%3]
     if typ==1:
         axis=np.argmax(np.ptp(v,axis=0))
         uv=v[:,[axis,(axis+1)%3]]*.68
@@ -104,6 +117,8 @@ for i,q in enumerate(parts):
     arr=np.zeros((t.size,16),np.uint8)
     arr[:,:6]=np.round(v[t].reshape(-1,3)*3600).astype('<i2').view('u1')
     arr[:,6:9]=np.repeat(np.round(n*126).astype('i1').view('u1'),3,axis=0)
+    if name=='Hide section':
+        arr[:,6:9]=np.round(np.reshape(q['normals'],(-1,3))[t].reshape(-1,3)*126).astype('i1').view('u1')
     arr[:,9:12]=rgb.clip(0,255)
     arr[:,12:16]=(uv[t].reshape(-1,2).clip(-15,15)*2000).astype('<i2').view('u1')
     out.append(arr.tobytes())
@@ -115,6 +130,6 @@ import gzip
 html=(root/'scripts/review.html').read_text().replace('@SPANS@',json.dumps(spans)).replace('@MESH@',base64.b64encode(gzip.compress(b''.join(out),compresslevel=4)).decode())
 html=html.replace('@POOL@',base64.b64encode(b''.join(q.tobytes() for q in pixels())).decode()).replace('@NAMES@',json.dumps(names))
 html=html.replace('@COUNTS@',json.dumps([sum(q['stage']<=i for q in data['items']) for i in range(-1,7)]))
-(root/'LoxWagon-0.12.0-Studio.html').write_text(html)
+(root/'LoxWagon-0.12.0-Refit.html').write_text(html)
 
 
