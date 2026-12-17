@@ -8,7 +8,6 @@ assert refs and all(f.is_file() for f in refs),'Missing dependencies'
 subprocess.run([sys.executable, str(root/'scripts/bake_nomad.py')],check=True)
 resource=root/'build/nomad-geometry.bin'
 args=['-resource:'+str(resource)+',LoxWagon.NomadGeometry','-nologo','-target:library','-nostdlib+','-optimize+','-out:'+str(root/'LoxWagon.dll')]+['-r:'+str(f) for f in refs]+[str(f) for f in sorted((root/'src').glob('*.cs'))]
-args.append('-resource:'+str(root/'build/packing.bin')+',LoxWagon.Packing')
 args.append('-resource:'+str(root/'build/carving.bin')+',LoxWagon.Carving')
 args.append('-resource:'+str(root/'build/palette.bin')+',LoxWagon.Palette')
 subprocess.run([a.dotnet,str(Path(a.csc).resolve())]+args,check=True)

@@ -43,17 +43,6 @@ def mesh(f,width):
     return v,ix
 
 
-f = embedded('packing.bin')
-for _ in range(ints(f,1)[0]):
-    stage,kind,n=ints(f,3)
-    assert 0<=stage<7 and kind in (0,4) and 0<n<65536 and n%3==0
-    a=np.frombuffer(f.read(20*n),'<f4').reshape(n,5)
-    assert np.isfinite(a).all()
-    u,v,w=a[:,:3].reshape(-1,3,3).transpose(1,0,2)
-    assert np.all(np.linalg.norm(np.cross(v-u,w-u),axis=1)>1e-8)
-assert not f.read(1)
-print('PASS: fitted timber supports, no invalid faces.')
-
 f = embedded('carving.bin')
 assert f.read(4)==b'LOX2'
 for index in range(3):
@@ -106,3 +95,4 @@ for level in range(3,6):
             gap = np.interp(q[:,0],span[:,0],span[:,1])-q[:,1]
             assert gap.min()>=.022, (level,z,gap.min())
 print('PASS: twelve rope spans clear their oriented loads across the rope width.')
+

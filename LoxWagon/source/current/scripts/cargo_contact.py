@@ -12,8 +12,11 @@ def shape(q,sizes):
         v=np.vstack([np.column_stack([rad*np.cos(a),0*a+height,rad*np.sin(a)]) for height,rad in [(-.5,.45),(-.33,.493),(0,.50),(.33,.493),(.5,.45)]])
     return Rotation.from_euler('YXZ',[y,p,r],degrees=True).apply(v*sizes[q['kind']])+q['position']
 
+def bed_height(x):
+    return np.interp(abs(x),[0,.504315,1.008629,1.38346,1.692595],[1.888802,1.970892,2.21477,2.569429,3.018836])
+
 def bed_gap(v):
-    return min(v[:,1]-np.interp(abs(v[:,0]),[0,.504315,1.008629,1.38346,1.692595],[1.888802,1.970892,2.21477,2.569429,3.018836]))
+    return min(v[:,1]-bed_height(v[:,0]))
 
 def gap(v,w):
     # Intersect the Minkowski difference with a vertical line through the origin.

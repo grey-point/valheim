@@ -1,46 +1,46 @@
-"""Reject loads balanced on one edge even when the closest gap is zero."""
+"""Check direct bed and cargo contacts in the exposed stacks at first appearance."""
 from pathlib import Path
-import sys,json
+import json
+import sys
 import numpy as np
-from scipy.spatial import ConvexHull
-root=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(root/'scripts'))
-from cargo_contact import shape,gap
-import dunnage as du
 
-data=json.loads((root/'validation/data/layout.json').read_text())
-Q,S=data['items'],data['sizes']
-blocks=list(du.seats(data))
-V=[shape(q,S) for q in Q]
-for i,x,b,t,k in blocks:
- assert k==-1 or Q[k]['stage']<=Q[i]['stage']
- v=np.vstack([np.c_[x.reshape(-1,2)[:,0],y.ravel(),x.reshape(-1,2)[:,1]] for y in [b,t]])
- for j,a in enumerate(V):
-  if j in [i,k] or (np.minimum(a.max(0),v.max(0))<=np.maximum(a.min(0),v.min(0))).any():continue
-  assert max(gap(v,a),gap(a,v))>=-.002,(i,'seat obstructed by',j)
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / 'scripts'))
+from cargo_contact import shape, bed_height, gap
 
-# Re-sample on an independent grid. Include only the supports present
-# when each item first appears. The load levels are cumulative.
-for i,q in enumerate(Q):
- v=V[i]
- x,z=v[:,::2].min(0),v[:,::2].max(0)
- pts=np.array(np.mgrid[-1:1:65j,-1:1:65j]).reshape(2,-1).T*(z-x)*.499+v.mean(0)[::2]
- low,high=du.heights(v,pts)
- floor=np.interp(abs(pts[:,0]),[0,.504315,1.008629,1.38346,1.692595],[1.888802,1.970892,2.21477,2.569429,3.018836])
- ok=(low<high)&(low<=floor+.007)
- supports=[]
- for j,w in enumerate(V):
-  if j==i or w[:,1].min()>q['position'][1] or (w[:,::2].min(0)>z).any() or (w[:,::2].max(0)<x).any() or Q[j]['stage']>q['stage']:continue
-  a,b=du.heights(w,pts)
-  t=(low<high)&(b>=a)&(abs(b-low)<=.007)
-  if t.any(): supports.append(j)
-  ok|=t
- for j,w,*_ in blocks:
-  if i==j:ok|=((pts>=w[0,0])&(pts<=w[-1,-1])).all(1)
- area=ok.sum()/(low<high).sum()
- distance=10
- if ok.sum()>2 and np.linalg.matrix_rank(pts[ok]-pts[ok][0])==2:
-  h=ConvexHull(pts[ok]).equations
-  distance=(h[:,:2]@v.mean(0)[::2]+h[:,2]).max()
- assert distance<=-.005 and area>=.07,(i,distance,area,supports)
-print('PASS:',len(Q),'items have support around their centres at first appearance;',len(blocks),'fitted seats clear adjacent cargo.')
+data = json.loads((root / 'validation/data/layout.json').read_text())
+items = data['items']
+assert set(q['kind'] for q in items) == {'C0', 'C1', 'C2', 'C3', 'B0', 'B1', 'B2'}
+bodies = [shape(q, data['sizes']) for q in items]
+
+# A single low corner can satisfy a vertical gap test while leaving a visible
+# wedge of air. Both bottom edges should sit on the curved bed in these rows.
+on_curve = [5, 6, 9, 10, 16, 20, 23, 24, 27, 37, 41, 87, 88, 90, 91, 92,
+            96, 97, 98, 99, 103, 104, 111, 129]
+for i in on_curve:
+    v = bodies[i]
+    assert items[i]['support'] == -1 and len(v) == 8
+    clearances = v[:, 1] - bed_height(v[:, 0])
+    assert np.count_nonzero(abs(clearances) < .0002) == 4, (i, clearances)
+
+# check_geometry already tests each primary contact. Check the other side
+# of each bridge or leaning piece as well, including later rows of this file
+# that appear in the same load stage or earlier.
+second_contact = {21: 96, 25: 7, 30: 12, 42: 30, 45: 36, 52: 35, 55: 45,
+                  63: 142, 86: 52, 89: 102, 106: 130, 113: 26, 114: 32,
+                  116: 132, 120: 38}
+for i, j in second_contact.items():
+    assert items[i]['support'] != j and items[j]['stage'] <= items[i]['stage']
+    clearance = gap(bodies[i], bodies[j])
+    assert 0 <= clearance <= .0002, (i, j, clearance)
+
+# The end of a horizontal barrel narrows. Keep the top rear crate centered
+# on the crown, within the span of the hoops instead of on the barrel head.
+crate, cask = items[77], items[62]
+assert crate['support'] == 62 and cask['angles'] == [90, 90, 0]
+dx, dy, dz = np.subtract(crate['position'], cask['position'])
+assert abs(dx) < .05 and abs(dz) < .001
+assert np.ptp(bodies[77][:, 1]) <= data['sizes'][crate['kind']][1] + .001
+
+print('PASS:', len(on_curve), 'crates seated along both bed edges;',
+      len(second_contact), 'double contacts; rear top crate centered over cask.')

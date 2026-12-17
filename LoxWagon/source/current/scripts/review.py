@@ -72,8 +72,6 @@ for number,item in enumerate(data['items']):
             q['uv']=np.c_[v[:,0]/w+.5,v[:,2]/w+.5].ravel().tolist()
         q.update(positions=(rot.apply(points(q))+c).ravel().tolist(),cargo=True,stage=item['stage'])
         parts.append(q)
-from dunnage import blocks
-parts.extend(blocks(data))
 shapes=list(cargo_shapes(data))
 for i in range(3,6):
     for path in load_ropes(shapes,i):
@@ -85,10 +83,12 @@ slack=np.sin(np.minimum(np.min([abs(48*v-j) for j in [3,17,32,45]],axis=0)/7,1)*
 y+=slack**2*(.033+.018*np.cos(14*u+6*v)+.012*np.sin(24*v-9*u))
 xyz=np.stack([1.62-u*3.24,y,4.59*v-1.73],2)
 parts.append(grid('Load cover','cargo','loxFur',xyz,np.stack([u,v],2),cargo=True,stage=6))
-for i in (3,17,32,45):
+# Keep the preview's cover and ropes the same colour when the cargo count changes.
+parts[-1]['tint']='734e39'
+for i,tint in zip((3,17,32,45),('b7935e','b28f5b','af8d5a','ae8c59')):
     z=xyz[i,0,2]
     q=cord('Load rope',np.vstack([[1.735,3.037,z],xyz[i]+[0,.038,0],[-1.735,3.037,z]]),.027)
-    q.update(cargo=True,stage=6);parts.append(q)
+    q.update(cargo=True,stage=6,tint=tint);parts.append(q)
 palette=dict(woodPlank='93613c',floorWood='a37449',woodLog='705037',fineWood='b58250',workbenchWood='b58658',rope='c49e65',iron='484446',leather='663921',paper='cfb889',bedFur='a49a88',cloth='cebf9e',rolledEnds='b89970',loxFur='78513c',frontLoxFur='81563c',rollLoxFur='845c3d',book0='893e27',book1='596647',book2='526069',book3='8a5635')
 out=[];spans=[]
 for i,q in enumerate(parts):
@@ -120,7 +120,7 @@ for i,q in enumerate(parts):
         axis=np.argmax(np.ptp(v,axis=0))
         uv=v[:,[axis,(axis+1)%3]]*.68
         uv[:,1]+=v[:,(axis+2)%3]*.8+i*.36
-    rgb=np.array(list(bytes.fromhex(rgb)))*(.96+.07*np.sin(i*13))
+    rgb=np.array(list(bytes.fromhex(q.get('tint',rgb))))*(1 if 'tint' in q else .96+.07*np.sin(i*13))
     arr=np.zeros((t.size,16),np.uint8)
     arr[:,:6]=np.round(v[t].reshape(-1,3)*3600).astype('<i2').view('u1')
     arr[:,6:9]=np.repeat(np.round(n*126).astype('i1').view('u1'),3,axis=0)
@@ -137,6 +137,6 @@ import gzip
 html=(root/'scripts/review.html').read_text().replace('@SPANS@',json.dumps(spans)).replace('@MESH@',base64.b64encode(gzip.compress(b''.join(out),compresslevel=4)).decode())
 html=html.replace('@POOL@',base64.b64encode(b''.join(q.tobytes() for q in pixels())).decode()).replace('@NAMES@',json.dumps(names))
 html=html.replace('@COUNTS@',json.dumps([sum(q['stage']<=i for q in data['items']) for i in range(-1,7)]))
-(root/'LoxWagon-0.12.0-Braced.html').write_text(html)
+(root/'LoxWagon-0.12.0-Repacked.html').write_text(html)
 
 

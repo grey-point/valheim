@@ -15,10 +15,7 @@ from nomad_finish import finish
 root=Path(__file__).resolve().parents[1]
 out_dir=root/'build'
 out_dir.mkdir(exist_ok=True)
-from dunnage import bake as bake_seats
-load=json.loads((root/'validation/data/layout.json').read_text())
-write_details(out_dir/'carving.bin',load)
-bake_seats(out_dir/'packing.bin',load)
+write_details(out_dir/'carving.bin', json.loads((root/'validation/data/layout.json').read_text()))
 scene=json.loads((root/'assets/nomad-scene.json').read_text())
 from palette import pixels
 (out_dir/'palette.bin').write_bytes(b''.join(q.tobytes() for q in pixels()))
