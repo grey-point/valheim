@@ -80,6 +80,11 @@ namespace HaldorWagonMod
                         if(d.kind=="item:Tankard")try{orientation=NomadPropOrientation.Tankard(source);}catch(Exception e){HaldorWagonPlugin.Log.LogWarning("Nomad tankard orientation: "+e.Message);}
                         var prop=ExpeditionDonors.TryCopy(parent,d.id,source,V(d.center),V(d.size),V(d.angles),solid,out reason,d.kind=="sparewheel"||d.kind=="shield"||d.kind.StartsWith("item:"),d.kind=="item:Tankard"?-1:d.kind.StartsWith("item:")?2:-1,d.kind=="sparewheel"?0:d.kind=="shield"?2:-1,d.kind=="chest",false,orientation,d.kind=="shield");
                         natives[i]=prop!=null;
+                        if(d.kind=="sparewheel")
+                        {
+                            try { WagonCarving.FitSpare(parent,V(d.center),Quaternion.Euler(V(d.angles))); }
+                            catch(Exception e) { HaldorWagonPlugin.Log.LogWarning("Spare trim unavailable: "+e.Message); }
+                        }
                         if(prop!=null)
                         {
                             if(d.kind=="shield"){

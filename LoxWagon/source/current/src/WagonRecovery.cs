@@ -59,7 +59,7 @@ namespace HaldorWagonMod
         private string TryRecover()
         {
             if(!IsOverturned)return "Wagon is already upright.";
-            if(chassis==null || !chassis.PhysicsReady)return "Wagon physics is not ready. Try again shortly.";
+            if(chassis==null || !chassis.PhysicsReady)return "Wait a moment before righting the wagon.";
             var controller=GetComponent<LoxWagonController>();
             if(GetComponent<Vagon>().IsAttached() || controller.HitchTarget!=ZDOID.None || controller.HitchJoint!=null)
                 return "Detach the wagon before righting it.";
@@ -70,7 +70,7 @@ namespace HaldorWagonMod
             if(bodies.Any(b=>b.linearVelocity.magnitude>.7f || b.angularVelocity.magnitude>.65f))return "Wait for the wagon to stop moving.";
             var forward=Vector3.ProjectOnPlane(transform.forward,Vector3.up);
             if(forward.sqrMagnitude<.01f)forward=Vector3.Cross(Vector3.ProjectOnPlane(transform.right,Vector3.up),Vector3.up);
-            if(forward.sqrMagnitude<.01f)return "Cannot determine wagon heading.";
+            if(forward.sqrMagnitude<.01f)return "Move the wagon slightly and try again.";
             var rotation=Quaternion.LookRotation(forward.normalized,Vector3.up);
             float high=float.NegativeInfinity,low=float.PositiveInfinity;
             foreach(float x in new[]{-1.45f,0f,1.45f})foreach(float z in new[]{-2f,0f,2f})

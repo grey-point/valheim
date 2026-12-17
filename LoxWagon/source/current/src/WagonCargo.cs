@@ -55,6 +55,8 @@ namespace HaldorWagonMod
                     PlaceFixed(selected,stages[item.Stage],item);count++;
                 }
                 WagonCollision.BuildCargo(stages);
+                try { WagonCarving.AddLashings(stages); }
+                catch(Exception e) { HaldorWagonPlugin.Log.LogWarning("Load lashings unavailable: "+e.Message); }
                 try { BuildTarp(stages[6]); }
                 catch(Exception e) { HaldorWagonPlugin.Log.LogWarning("Canvas unavailable; cargo retained: "+e.Message); }
                 cart.m_loadVis=entries;root.SetActive(true);
@@ -116,7 +118,13 @@ namespace HaldorWagonMod
             {
                 float u=x/(float)nx,v=z/(float)nz;
                 float px=Mathf.Lerp(-1.62f,1.62f,u),pz=Mathf.Lerp(-1.73f,2.86f,v);
-                float height=CargoLayout.CoverHeights[z*(nx+1)+x];
+                // Leave the four tied stations and full clearance envelope in
+                // place. Loose folds lift off the packed goods between ropes.
+                float distance = Mathf.Min(Mathf.Min(Mathf.Abs(z-3), Mathf.Abs(z-17)),
+                                           Mathf.Min(Mathf.Abs(z-32), Mathf.Abs(z-45)));
+                float slack = Mathf.Sin(Mathf.Min(distance/7f,1f)*Mathf.PI*.5f);
+                float fold = .033f+.018f*Mathf.Cos(14f*u+6f*v)+.012f*Mathf.Sin(24f*v-9f*u);
+                float height=CargoLayout.CoverHeights[z*(nx+1)+x]+slack*slack*fold;
                 int i=z*(nx+1)+x;
                 vertices[i]=new Vector3(px,height,pz);uv[i]=new Vector2(u*2,v*4);
                 if(x<nx&&z<nz)

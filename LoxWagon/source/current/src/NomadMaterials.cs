@@ -42,7 +42,8 @@ namespace HaldorWagonMod
             rolledEnds=PlainSurface("Nomad_RolledHideEnds",Color.white);rolledEnds.mainTexture=NomadRollEndsTexture.Create();
             var palette=new[]{new Color(.34f,.23f,.21f),new Color(.29f,.33f,.25f),new Color(.25f,.29f,.34f),new Color(.39f,.31f,.22f)};
             books=new Material[palette.Length];
-            for(int i=0;i<books.Length;i++){books[i]=PlainSurface("Nomad_BookCover"+i,palette[i]);books[i].mainTexture=Texture2D.whiteTexture;}
+            var grain=WearTexture("Nomad_WornBinding",1);
+            for(int i=0;i<books.Length;i++){books[i]=PlainSurface("Nomad_BookCover"+i,palette[i]);books[i].mainTexture=grain;}
             }
             var line=cart.GetComponentsInChildren<LineRenderer>(true).FirstOrDefault(r=>r.sharedMaterial!=null);
             var ropeDonor=line!=null?line.sharedMaterial:Resources.FindObjectsOfTypeAll<Material>().FirstOrDefault(m=>m!=null&&m.shader!=null&&m.name.IndexOf("rope",StringComparison.OrdinalIgnoreCase)>=0);
@@ -150,6 +151,7 @@ namespace HaldorWagonMod
                 float grain=Mathf.PerlinNoise(x*.27f+7,y*.27f+17),mottle=Mathf.PerlinNoise(x*.047f+2,y*.055f+5);
                 float edge=Mathf.Min(u,1-u,v,1-v),shade;
                 if(kind==0){float fold=Mathf.Pow(Mathf.Abs(Mathf.Sin(u*19+Mathf.Sin(v*8)*.5f)),14);shade=.74f+.17f*mottle+.055f*grain-.11f*fold-.12f*Mathf.Pow(Mathf.Abs(v-.5f)*2,5);}
+                else if(kind==1)shade=.78f+.16f*mottle+.11f*grain+.22f*Mathf.Clamp01(1-edge/.09f);
                 else shade=.72f+.15f*mottle+.08f*Mathf.Sin(y*2.1f)-.07f*Mathf.Clamp01(1-edge/.08f);
                 pixels[y*size+x]=new Color(shade,shade*(.975f+.02f*mottle),shade*(.94f+.035f*mottle));
             }

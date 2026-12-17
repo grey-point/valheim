@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace HaldorWagonMod
 {
-    [BepInPlugin("greypoint.loxwagon", "LoxWagon", "0.11.3")]
+    [BepInPlugin("greypoint.loxwagon", "LoxWagon", "0.11.5")]
     public sealed class HaldorWagonPlugin : BaseUnityPlugin
     {
         internal const string PrefabName = "greypoint_LoxWagon";
@@ -39,18 +39,18 @@ namespace HaldorWagonMod
                 orphans.Remove(new BepInEx.Configuration.ConfigDefinition("Wagon", "EnableNomadWagon"));
             }
             AllowHumanPulling = Config.Bind("Wagon", "AllowHumanPulling", false,
-                "Use player pulling at the hitch instead of lox hitching. Default false. Restart required.");
+                "Let players pull the wagon instead of a lox. Restart required.");
             BaseChassisMass = Config.Bind("Wagon", "BaseChassisMass", 65f,
-                "Empty Cargo Wagon mass. The furnished Nomad adds 35 to this mass. Distributed across the articulated assembly. Restart required.");
+                "Empty Cargo Wagon mass. The furnished Nomad adds 35 to this mass. Restart required.");
             CargoMassScale = Config.Bind("Wagon", "CargoMassScale", 0.30f,
-                "Mass added per unit of inventory weight (direct multiplier). Does not change empty mass. Restart required.");
+                "Mass added per unit of inventory weight. Does not change empty mass. Restart required.");
             FloatOnWater = Config.Bind("Wagon", "FloatOnWater", true,
-                "Let the wagon float at the lower cargo bed with wheels and axles submerged. Default true. Restart required.");
+                "Let the wagon float at the lower cargo bed with wheels and axles submerged. Restart required.");
             Config.Save();
             Logger.LogDebug("Active wagon config: BaseChassisMass="+BaseChassisMass.Value+" CargoMassScale="+CargoMassScale.Value+" FloatOnWater="+FloatOnWater.Value+" (existing config values are retained; Cargo and Nomad recipes are always registered)");
             _harmony = new Harmony("greypoint.loxwagon");
             _harmony.PatchAll(typeof(HaldorWagonPlugin).Assembly);
-            Logger.LogInfo("LoxWagon "+Info.Metadata.Version+" loading (singleplayer test release; multiplayer unverified)");
+            Logger.LogInfo("LoxWagon "+Info.Metadata.Version+" loading");
         }
 
         private void OnDestroy()
@@ -302,6 +302,8 @@ namespace HaldorWagonMod
             AddShaftHotspots(wagon, vagon);
             try { WagonBench.Build(wagon); }
             catch(Exception e) { Log.LogWarning("Raised bench unavailable: " + e.Message); }
+            try { WagonCarving.Build(wagon, expedition); }
+            catch(Exception e) { Log.LogWarning("Wagon joinery unavailable: " + e.Message); }
             WagonSeat.Build(wagon);
             if (expedition)
             {
@@ -319,6 +321,8 @@ namespace HaldorWagonMod
                 try { WagonCargo.Build(wagon, cart); }
                 catch (Exception e) { Log.LogWarning("Visible cargo unavailable: " + e.Message); }
             }
+            try { WagonCarving.FitRunningGear(wagon); }
+            catch(Exception e) { Log.LogWarning("Wheel trim unavailable: " + e.Message); }
             foreach (var floating in wagon.GetComponentsInChildren<Floating>(true))
                 UnityEngine.Object.DestroyImmediate(floating);
             foreach (var impact in wagon.GetComponentsInChildren<ImpactEffect>(true))
