@@ -45,9 +45,9 @@ namespace HaldorWagonMod
             _hadJoint = false;
             return true;
         }
-        internal void RequestHitch(Character lox)
+        internal void RequestHitch(Character mount)
         {
-            _net.GetZDO().Set(TargetKey, lox.GetZDOID());
+            _net.GetZDO().Set(TargetKey, mount.GetZDOID());
             _net.GetZDO().Set(AttachedHash, true);
             nextRestore = 0;
             TickNetworkHitch();
@@ -70,19 +70,19 @@ namespace HaldorWagonMod
             var character = go.GetComponent<Character>();
             var targetNet = go.GetComponent<ZNetView>();
             var targetBody = go.GetComponent<Rigidbody>();
-            if (character == null || character.IsDead() || !character.IsTamed() || Utils.GetPrefabName(go) != "Lox")
-            { Detach.Invoke(_cart, null); return; }
             if (targetNet == null || !targetNet.IsValid() || targetBody == null) { ReleaseLocalHitch(); return; }
-            long loxOwner = targetNet.GetZDO().GetOwner();
-            if (loxOwner == 0) { ReleaseLocalHitch(); return; }
-            if (loxOwner != _net.GetZDO().GetOwner())
+            if (!WagonMount.Eligible(character))
+            { Detach.Invoke(_cart, null); return; }
+            long mountOwner = targetNet.GetZDO().GetOwner();
+            if (mountOwner == 0) { ReleaseLocalHitch(); return; }
+            if (mountOwner != _net.GetZDO().GetOwner())
             {
-                // Follow the lox's authority, never steal it from its rider. One peer
+                // Follow the mount's authority, never steal it from its rider. One peer
                 // must simulate both sides of the joint. Publish before relinquishing.
                 chassis.PublishForHandoff();
-                _net.GetZDO().SetOwner(loxOwner);
+                _net.GetZDO().SetOwner(mountOwner);
                 ReleaseLocalHitch();
-                HaldorWagonPlugin.Log.LogDebug("Hitch authority handed to lox owner wagon=" + _net.GetZDO().m_uid + " target=" + target);
+                HaldorWagonPlugin.Log.LogDebug("Hitch authority handed to mount owner wagon=" + _net.GetZDO().m_uid + " target=" + target);
                 return;
             }
             var joint = HitchJoint;
@@ -95,6 +95,8 @@ namespace HaldorWagonMod
             if (_hadJoint) { Detach.Invoke(_cart, null); return; } // Actual broken constraint.
             if (Time.time < nextRestore) return;
             nextRestore = Time.time + 1f;
+            // Reloads and new physics owners never saw the initiating interaction.
+            _cart.m_attachOffset = WagonMount.Anchor(go);
             if (!(bool)CanAttach.Invoke(_cart, new object[] { go })) { Detach.Invoke(_cart, null); return; }
             try
             {
@@ -113,7 +115,7 @@ namespace HaldorWagonMod
                 var controller = __instance.GetComponent<LoxWagonController>();
                 if (controller == null || HaldorWagonPlugin.AllowHumanPulling.Value) return true;
                 // Vanilla Update detaches every non-owner whenever the replicated
-                // attached boolean is true. Our FixedUpdate owns the lox lifecycle.
+                // attached boolean is true. Our FixedUpdate owns the mount lifecycle.
                 if (controller._net != null && controller._net.IsValid())
                     UpdateAudio.Invoke(__instance, new object[] { Time.deltaTime });
                 return false;
@@ -132,10 +134,7 @@ namespace HaldorWagonMod
                 rope.enabled = go != null;
                 if (go != null)
                 {
-                    rope.positionCount = 3;
-                    rope.SetPosition(0, __instance.m_lineAttachPoints0.position);
-                    rope.SetPosition(1, go.transform.position + __instance.m_lineAttachOffset);
-                    rope.SetPosition(2, __instance.m_lineAttachPoints1.position);
+                    WagonMount.DrawRope(__instance, go, rope);
                 }
                 return false;
             }

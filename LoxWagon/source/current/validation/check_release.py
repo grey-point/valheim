@@ -29,7 +29,7 @@ assert 'texture.EncodeToPNG()' not in thumbnail and 'WriteAllBytes' not in thumb
 assert 'wagon.GetComponent<Piece>().m_icon=sprite;' in thumbnail
 assert 'piece.m_name = expedition ? "Nomad Wagon" : "Cargo Wagon";' in s
 assert 'container.m_name = expedition ? "Wagon Inventory" : piece.m_name;' in s
-assert 'A covered traveling wagon drawn by a tamed lox, built for long journeys.' in s
+assert 'A covered traveling wagon drawn by a tamed mount, built for long journeys.' in s
 assert 'PrefabName = "greypoint_LoxWagon"' in s and 'ExpeditionPrefabName = "greypoint_ExpeditionWagon"' in s
 version=json.loads((r/'manifest.json').read_text())['version_number']
 assert re.search(r'BepInPlugin\("greypoint.loxwagon", "LoxWagon", "'+re.escape(version)+r'"\)',s)

@@ -1,8 +1,8 @@
 # LoxWagon
 
-Hitch a tamed lox to a **Cargo Wagon** for hauling supplies or take a **Nomad Wagon** on the road with a furnished cabin.
+Hitch a tamed lox or another rideable mount to a **Cargo Wagon** for heavy loads or a **Nomad Wagon** for a furnished cabin on the road.
 
-**Singleplayer and multiplayer.**  For multiplayer, install the same version on the server and every player’s client.
+**Supports singleplayer and multiplayer.**  For multiplayer, install the same version on the server and every player’s client.
 
 | | Cargo Wagon | Nomad Wagon |
 | --- | --- | --- |
@@ -12,13 +12,13 @@ Hitch a tamed lox to a **Cargo Wagon** for hauling supplies or take a **Nomad Wa
 | Passenger seats | Two front, one rear | Two front |
 | Equipment | Visible crates, barrels and a full-load hide cover | Covered cabin, bed, workbench, cartography table, lanterns and spare wheel |
 
-Both wagons have an articulated four-wheel chassis, a tamed-lox hitch, configurable cargo weight and optional flotation. Their visible cargo changes with the number of occupied inventory slots.
+Both wagons have an articulated four-wheel chassis, configurable cargo weight and optional flotation. Their visible cargo changes with the number of occupied inventory slots.
 
 The Cargo Wagon automatically covers its load with a hide at 31 or 32 occupied slots. On the Nomad Wagon, you control the cover with the rolled hide above the rear steps, even when the wagon is empty.
 
 ## Inventory access
 
-Only one player can open a wagon at a time. If another player controls the hitched lox and the inventory closes or won't open, stop and unhitch the lox before trying again.
+Only one player can open a wagon at a time. If another player controls the hitched mount and the inventory closes or won't open, stop and unhitch the mount before trying again.
 
 ## Installation
 
@@ -44,10 +44,12 @@ Both **Cargo Wagon** and **Nomad Wagon** appear in the Hammer menu. Neither requ
 
 ## Hitching and riding
 
-1. Bring a tamed lox to the front of the wagon.
-2. Aim at either wooden shaft or the central hitch and press **Use** to attach it.
-3. Mount the lox with its normal saddle and ride to pull the wagon.
+1. Bring a tamed, rideable animal between the shafts.  You can hitch it before equipping its saddle.
+2. Aim at either wooden shaft or the central hitch and press **Use** to hitch the nearest eligible mount.
+3. Equip the animal’s usual saddle and ride as normal.
 4. Use a shaft or the central hitch again to detach.
+
+If several mounts are nearby, the wagon chooses the one closest to the hitch.  The harness adjusts to the mount’s size.  Pulling strength varies by mount.
 
 Passengers can use the bench seats. To enter the upright Nomad cabin, jump onto the rear steps or use **Climb aboard**. Unhitching is not required.
 

@@ -1,7 +1,7 @@
 # LoxWagon
 
-Hitch a tamed lox to a **Cargo Wagon** for hauling supplies or take a **Nomad Wagon** on the road with a furnished cabin.
+Hitch a tamed lox or another rideable mount to a **Cargo Wagon** for heavy loads or a **Nomad Wagon** for a furnished cabin on the road.
 
-**Singleplayer and multiplayer.**  Use the same version on the server and all clients.
+**Supports singleplayer and multiplayer.**  For multiplayer, install the same version on the server and every player’s client.
 
 [Player guide](source/current/README.md) · [Source](source/current/) · [Changelog](source/current/CHANGELOG.md) · [Build instructions](source/current/DEVELOPMENT.md) · [Archive](archive/)

@@ -1,4 +1,4 @@
-// Runs the ACTUAL WagonNetworkHitch.cs controller against deterministic fake
+// Runs the ACTUAL WagonNetworkHitch.cs and WagonMount.cs controller against deterministic fake
 // Unity/network boundaries. This tests lifecycle decisions, not PhysX or transport.
 using System;
 using System.Collections.Generic;
@@ -10,11 +10,23 @@ namespace UnityEngine {
  public class Object { public static void DestroyImmediate(Object o) {} }
  public class GameObject:Object { public string name; public Transform transform=new Transform(); public Dictionary<Type,object> parts=new Dictionary<Type,object>(); public T GetComponent<T>() where T:class {return parts.TryGetValue(typeof(T),out var x)?x as T:null;} public T Add<T>(T c) where T:Component {c.gameObject=this;parts[typeof(T)]=c;return c;} }
  public class Component:Object {public GameObject gameObject; public T GetComponent<T>() where T:class{return gameObject.GetComponent<T>();}}
- public class Transform {public Vector3 position;public Vector3 TransformPoint(Vector3 v)=>v;}
- public struct Vector3 {public static Vector3 operator+(Vector3 a,Vector3 b)=>a;}
- public class Rigidbody:Component {}
- public class ConfigurableJoint:Object {public Rigidbody connectedBody;}
- public class LineRenderer:Component {public bool enabled;public int positionCount;public void SetPosition(int i,Vector3 p){}}
+ public class Transform {public Vector3 position,lossyScale=new Vector3(1,1,1),right=new Vector3(1,0,0);
+ public Vector3 TransformPoint(Vector3 v)=>position+v;}
+ public struct Vector3 {public float x,y,z;
+ public Vector3(float x,float y,float z){this.x=x;this.y=y;this.z=z;}
+ public static Vector3 operator+(Vector3 a,Vector3 b)=>new Vector3(a.x+b.x,a.y+b.y,a.z+b.z);
+ public static Vector3 operator-(Vector3 a,Vector3 b)=>new Vector3(a.x-b.x,a.y-b.y,a.z-b.z);
+ public static float Dot(Vector3 a,Vector3 b)=>a.x*b.x+a.y*b.y+a.z*b.z;}
+ public class Rigidbody:Component {public float mass=100;}
+ public class CapsuleCollider:Component {public float radius;public Vector3 center;}
+ public static class Mathf {
+  public static float Clamp(float v,float lo,float hi)=>Math.Max(lo,Math.Min(v,hi));
+  public static float Abs(float v)=>Math.Abs(v);
+  public static float Max(float a,float b)=>Math.Max(a,b);
+  public static float Sqrt(float v)=>(float)Math.Sqrt(v);
+ }
+ public class ConfigurableJoint:Object {public Rigidbody connectedBody;public float connectedMassScale=1;}
+ public class LineRenderer:Component {public bool enabled;public int positionCount;public Vector3[] points=new Vector3[7];public void SetPosition(int i,Vector3 p){points[i]=p;}}
  public static class Time {public static float time=10,deltaTime=.02f;}
 }
 namespace HarmonyLib {
@@ -25,8 +37,10 @@ namespace HarmonyLib {
 public struct ZDOID {public int id;public static ZDOID None=new ZDOID();public static bool operator==(ZDOID a,ZDOID b)=>a.id==b.id;public static bool operator!=(ZDOID a,ZDOID b)=>a.id!=b.id;public override bool Equals(object o)=>o is ZDOID z&&this==z;public override int GetHashCode()=>id;}
 public class ZDO {public ZDOID m_uid;public long owner=1;public Dictionary<string,ZDOID> ids=new Dictionary<string,ZDOID>();public bool attached;public ZDOID GetZDOID(string k)=>ids.TryGetValue(k,out var v)?v:ZDOID.None;public void Set(string k,ZDOID v){ids[k]=v;}public void Set(int k,bool v){attached=v;}public long GetOwner()=>owner;public void SetOwner(long v){owner=v;}}
 public class ZNetView:Component {public ZDO z=new ZDO();public long localPeer=1;public bool IsValid()=>true;public bool IsOwner()=>z.owner==localPeer;public ZDO GetZDO()=>z;}
-public class ZNetScene {public static ZNetScene instance=new ZNetScene();public Dictionary<ZDOID,GameObject> objects=new Dictionary<ZDOID,GameObject>();public GameObject FindInstance(ZDOID id)=>objects.TryGetValue(id,out var go)?go:null;}
+public class ZNetScene {public GameObject reference;public GameObject GetPrefab(string name)=>name=="Lox"?reference:null;public static ZNetScene instance=new ZNetScene();public Dictionary<ZDOID,GameObject> objects=new Dictionary<ZDOID,GameObject>();public GameObject FindInstance(ZDOID id)=>objects.TryGetValue(id,out var go)?go:null;}
 public class Character:Component {public bool dead;public bool tamed=true;public bool IsDead()=>dead;public bool IsTamed()=>tamed;public ZDOID GetZDOID()=>GetComponent<ZNetView>().z.m_uid;}
+public class Tameable:Component {public object m_saddle;}
+public class Player:Character {}
 public static class Utils {public static string GetPrefabName(GameObject go)=>go.name;}
 public static class ZDOVars {public static int s_attachJointHash=4;}
 public class Vagon:Component {
@@ -76,6 +90,41 @@ class Harness {
   cart.Detach();Check(c.HitchTarget==ZDOID.None&&!net.z.attached,"explicit detach clears persistence");
   cart.canAttach=false;Time.time+=2;c.RequestHitch(lc);Check(c.HitchTarget==ZDOID.None,"unsafe restore detaches");
   var other=new GameObject();var ov=other.Add(new Vagon());Vagon.m_instances.Add(ov);LoxWagonController.PrepareAttach(cart);Check(ov.detaches==0,"wagon attach does not detach another cart");
+  cart.canAttach=true;
+  ZNetScene.instance.reference=lox;
+  var line=new LineRenderer();
+  cart.m_lineAttachPoints0.position=new Vector3(-1.65f,1,0);
+  cart.m_lineAttachPoints1.position=new Vector3(1.65f,1,0);
+  foreach(int k in new[]{3,4}){
+   var go=new GameObject{name="TestMount"+k};
+   var animal=go.Add(new Character());
+   var view=go.Add(new ZNetView());view.z.m_uid=new ZDOID{id=k};view.z.owner=2;
+   ZNetScene.instance.objects[view.z.m_uid]=go;
+   var body=go.Add(new Rigidbody{mass=k==3?25:80});
+   var tame=go.Add(new Tameable());
+   var capsule=go.Add(new CapsuleCollider{center=new Vector3(0,k==3?1:1.7f,.1f),radius=k==3?.55f:1f});
+   Check(!WagonMount.Eligible(animal),"ordinary tame rejected");
+   tame.m_saddle=new object();
+   animal.tamed=false;Check(!WagonMount.Eligible(animal),"wild mount rejected");
+   animal.tamed=true;Check(WagonMount.Eligible(animal),"rideable before saddle equipped");
+   c.RequestHitch(animal);
+   Check(c.Had && cart.m_attachJoin.connectedBody==body,"new mount hitched");
+   float height=k==3?1:1.45f;
+   Check(cart.m_attachOffset.y==height,"body-specific anchor");
+   WagonMount.FitJoint(cart.m_attachJoin);
+   Check(cart.m_attachJoin.connectedMassScale>=.5f && cart.m_attachJoin.connectedMassScale<1 && body.mass==(k==3?25:80),"bounded joint scaling only");
+   WagonMount.DrawRope(cart,go,line);
+   Check(line.positionCount==7 && line.points[1].x<0 && line.points[5].x>0 && line.points[3].z>capsule.radius,"rope follows both flanks");
+   view.z.owner=1;c.Tick();Check(!c.Had && net.z.owner==1,"mount owner handoff");
+   net.localPeer=1;cart.m_attachOffset=new Vector3();Time.time+=2;c.Tick();
+   Check(c.Had && cart.m_attachOffset.y==height,"new owner restores correct anchor");
+   animal.tamed=false;c.Tick();Check(c.HitchTarget==ZDOID.None && !c.Had,"lost taming releases hitch");
+   net.localPeer=net.z.owner=2;
+  }
+  c.RequestHitch(lc);
+  WagonMount.DrawRope(cart,lox,line);
+  WagonMount.FitJoint(cart.m_attachJoin);
+  Check(cart.m_attachOffset.y==1.25f && line.positionCount==3 && cart.m_attachJoin.connectedMassScale==1,"lox settings restored");
   Console.WriteLine("PASS: "+count+" actual-controller lifecycle assertions. Fake network/Unity boundaries; no live PhysX coverage.");
  }
 }

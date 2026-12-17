@@ -39,7 +39,7 @@ namespace HaldorWagonMod
                 orphans.Remove(new BepInEx.Configuration.ConfigDefinition("Wagon", "EnableNomadWagon"));
             }
             AllowHumanPulling = Config.Bind("Wagon", "AllowHumanPulling", false,
-                "Let players pull the wagon instead of a lox. Restart required.");
+                "Let players pull the wagon instead of a mount. Restart required.");
             BaseChassisMass = Config.Bind("Wagon", "BaseChassisMass", 65f,
                 "Empty Cargo Wagon mass. The furnished Nomad adds 35 to this mass. Restart required.");
             CargoMassScale = Config.Bind("Wagon", "CargoMassScale", 0.30f,
@@ -274,12 +274,12 @@ namespace HaldorWagonMod
             if (durability == null) { Log.LogError("Cart prefab lacks wagon durability"); UnityEngine.Object.Destroy(wagon); return null; }
             durability.m_health = expedition ? 3600f : 1200f;
             piece.m_name = expedition ? "Nomad Wagon" : "Cargo Wagon";
-            piece.m_description = expedition ? "A covered traveling wagon drawn by a tamed lox, built for long journeys." : "A sturdy cargo wagon drawn by a tamed lox.";
+            piece.m_description = expedition ? "A covered traveling wagon drawn by a tamed mount, built for long journeys." : "A sturdy cargo wagon drawn by a tamed mount.";
             vagon.m_name = piece.m_name;
             vagon.m_container = container;
             vagon.m_playerExtraPullMass = 0f;
             vagon.m_detachDistance = AllowHumanPulling.Value ? 2f : 8f;
-            vagon.m_attachOffset = AllowHumanPulling.Value ? new Vector3(0f, 0.8f, 0f) : new Vector3(0f, 1.25f, 0f);
+            vagon.m_attachOffset = AllowHumanPulling.Value ? new Vector3(0f, 0.8f, 0f) : WagonMount.LoxAnchor;
             vagon.m_baseMass = Mathf.Clamp(BaseChassisMass.Value, 30f, 200f) + (expedition ? 35f : 0f);
             vagon.m_itemWeightMassFactor = Mathf.Clamp(CargoMassScale.Value, 0f, 1f);
             container.m_name = expedition ? "Wagon Inventory" : piece.m_name;
@@ -486,8 +486,7 @@ namespace HaldorWagonMod
                     if (!__result) __instance.GetComponent<LoxWagonController>().LogCheckFailure(go);
                     return;
                 }
-                __result = c != null && c.IsTamed() && !c.IsDead()
-                    && Utils.GetPrefabName(go) == "Lox"
+                __result = WagonMount.Eligible(c)
                     && go.GetComponent<Rigidbody>() != null
                     && __instance.transform.up.y >= 0.1f
                     && Vector3.Distance(go.transform.TransformPoint(__instance.m_attachOffset),
@@ -653,7 +652,7 @@ namespace HaldorWagonMod
                 if (__instance.GetComponent<LoxWagonController>() == null) return true;
                 var recovery=__instance.GetComponent<WagonRecovery>();
                 if(recovery!=null && recovery.IsOverturned) { __result=recovery.GetHoverText(); return false; }
-                __result = Localization.instance.Localize(__instance.m_name + "\n[<color=yellow><b>$KEY_Use</b></color>] " + (__instance.IsAttached() ? (AllowHumanPulling.Value ? "Detach player" : "Detach Lox") : (AllowHumanPulling.Value ? "Pull wagon" : "Attach Lox")));
+                __result = Localization.instance.Localize(__instance.m_name + "\n[<color=yellow><b>$KEY_Use</b></color>] " + (__instance.IsAttached() ? (AllowHumanPulling.Value ? "Detach player" : "Detach mount") : (AllowHumanPulling.Value ? "Pull wagon" : "Hitch mount")));
                 return false;
             }
         }
@@ -728,11 +727,11 @@ namespace HaldorWagonMod
                 body = null; joint = null; character = null;
             }
             _hadJoint = joint != null;
-            bool lox = character != null && character.IsTamed() && Utils.GetPrefabName(character.gameObject) == "Lox";
-            if (!lox || body != _collisionTarget)
+            bool mounted = character != null && !(character is Player) && !HaldorWagonPlugin.AllowHumanPulling.Value;
+            if (!mounted || body != _collisionTarget)
             {
                 ReleaseCollisionPairs();
-                if (lox) { _collisionTarget = body; _nextPairScan = 0f; }
+                if (mounted) { _collisionTarget = body; _nextPairScan = 0f; }
             }
             if (_collisionTarget == null || Time.time < _nextPairScan) return;
             _nextPairScan = Time.time + 0.5f;
@@ -836,30 +835,31 @@ namespace HaldorWagonMod
         {
             if (HaldorWagonPlugin.AllowHumanPulling.Value) return false;
             if (hold || _net == null || !_net.IsValid()) return false;
-            var lox = _cart.IsAttached() ? null : NearestLox();
-            if (!_cart.IsAttached() && lox == null)
+            var mount = _cart.IsAttached() ? null : NearestMount();
+            if (!_cart.IsAttached() && mount == null)
             {
-                user.Message(MessageHud.MessageType.Center, "No tamed lox nearby.");
+                user.Message(MessageHud.MessageType.Center, "Bring a tamed mount closer to the shafts.");
                 return true;
             }
-            var id = lox != null ? lox.GetZDOID() : ZDOID.None;
+            var id = mount != null ? mount.GetZDOID() : ZDOID.None;
             HaldorWagonPlugin.Log.LogDebug("Hitch interaction: attached=" + _cart.IsAttached() + " selected=" + id + " owner=" + _net.IsOwner());
             _net.InvokeRPC(HitchRpc, id);
             return true;
         }
 
-        private Character NearestLox()
+        private Character NearestMount()
         {
             Character closest = null;
             float nearest = 12f;
             foreach (var c in Character.GetAllCharacters())
             {
-                if (c == null || c.IsDead() || !c.IsTamed()) continue;
+                if (!WagonMount.Eligible(c)) continue;
                 var view = c.GetComponent<ZNetView>();
-                if (view == null || Utils.GetPrefabName(c.gameObject) != "Lox") continue;
+                if (view == null || !view.IsValid() || c.GetComponent<Rigidbody>() == null) continue;
                 if(Vector3.Distance(c.transform.position,transform.position)>12f)continue;
-                var distance = Vector3.Distance(c.transform.TransformPoint(_cart.m_attachOffset), _cart.m_attachPoint.position);
-                HaldorWagonPlugin.Log.LogDebug("Candidate lox " + c.GetZDOID() + " distance=" + distance);
+                var distance = Vector3.Distance(c.transform.TransformPoint(WagonMount.Anchor(c.gameObject)), _cart.m_attachPoint.position);
+                if (distance >= _cart.m_detachDistance) continue;
+                HaldorWagonPlugin.Log.LogDebug("Candidate mount " + c.GetZDOID() + " distance=" + distance);
                 if (distance >= nearest) continue;
                 nearest = distance;
                 closest = c;
@@ -881,32 +881,35 @@ namespace HaldorWagonMod
                 return;
             }
             if (target == ZDOID.None) return;
-            var lox = Character.GetAllCharacters().FirstOrDefault(c => c != null && c.GetZDOID() == target);
-            if (lox == null || lox.IsDead() || !lox.IsTamed() || lox.GetComponent<ZNetView>() == null || Utils.GetPrefabName(lox.gameObject) != "Lox")
+            var instance = ZNetScene.instance != null ? ZNetScene.instance.FindInstance(target) : null;
+            var mount = instance != null ? instance.GetComponent<Character>() : null;
+            var view = instance != null ? instance.GetComponent<ZNetView>() : null;
+            if (view == null || !view.IsValid() || !WagonMount.Eligible(mount))
             {
-                HaldorWagonPlugin.Log.LogWarning("Hitch rejected: selected character is unavailable or not a tamed lox");
+                HaldorWagonPlugin.Log.LogWarning("Hitch rejected: selected character is unavailable or not a tamed mount");
                 return;
             }
-            var distance = Vector3.Distance(lox.transform.position, transform.position);
-            if (distance > 12f) { HaldorWagonPlugin.Log.LogWarning("Hitch rejected: lox distance " + distance); return; }
-            if (lox.GetComponent<Rigidbody>() == null) { HaldorWagonPlugin.Log.LogWarning("Hitch rejected: lox has no root rigidbody"); return; }
+            var distance = Vector3.Distance(mount.transform.position, transform.position);
+            if (distance > 12f) { HaldorWagonPlugin.Log.LogWarning("Hitch rejected: mount distance " + distance); return; }
+            if (mount.GetComponent<Rigidbody>() == null) { HaldorWagonPlugin.Log.LogWarning("Hitch rejected: mount has no root rigidbody"); return; }
             try
             {
                 // Vagon's vanilla joint is authoritative on the owning client.
                 // Use its own private joint builder, which also marks the ZDO.
-                _cart.m_attachOffset = new Vector3(0f, 1.25f, 0f);
+                _cart.m_attachOffset = WagonMount.Anchor(mount.gameObject);
+                if (Vector3.Distance(mount.transform.TransformPoint(_cart.m_attachOffset), _cart.m_attachPoint.position) >= _cart.m_detachDistance) return;
                 _traceUntil = Time.time + 5f;
                 _checkLogged = false;
                 _detachLogged = false;
-                HaldorWagonPlugin.Log.LogDebug("Hitch before creation:" + HitchState(lox.gameObject));
-                RequestHitch(lox);
+                HaldorWagonPlugin.Log.LogDebug("Hitch before creation:" + HitchState(mount.gameObject));
+                RequestHitch(mount);
                 // AttachTo calls DetachAll internally. Log later detach calls
                 // separately from that pre-creation cleanup.
                 _detachLogged = false;
                 var joint = HitchJoint;
-                bool connected = joint != null && joint.connectedBody == lox.GetComponent<Rigidbody>();
-                HaldorWagonPlugin.Log.LogDebug("Hitch result: lox=" + target + " attached=" + _cart.IsAttached() + " connected=" + connected);
-                HaldorWagonPlugin.Log.LogDebug("Hitch created:" + HitchState(lox.gameObject));
+                bool connected = joint != null && joint.connectedBody == mount.GetComponent<Rigidbody>();
+                HaldorWagonPlugin.Log.LogDebug("Hitch result: mount=" + target + " attached=" + _cart.IsAttached() + " connected=" + connected);
+                HaldorWagonPlugin.Log.LogDebug("Hitch created:" + HitchState(mount.gameObject));
                 if (connected) { _verifyAt = Time.time + 1f; _verifyTarget = target; }
             }
             catch (Exception ex) { HaldorWagonPlugin.Log.LogError("Hitch failed: " + ex); }

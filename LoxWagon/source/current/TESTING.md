@@ -1,10 +1,18 @@
-# 0.11.4 visual preview review
+# LoxWagon 0.12.0 checks
 
-Singleplayer preview, pre-1.0. Compilation and local checks do not establish native rendering, Unity lifecycle, PhysX or actual save behavior. Multiplayer remains unverified and unsupported. Back up the world and character, keep one installed DLL, and confirm 0.11.4 in the startup log.
+Use matching versions on the server and clients.  Confirm the startup log lists one copy of LoxWagon 0.12.0.
+
+## Mounts
+
+- On each wagon, try a tamed rideable animal with and without its saddle, then equip the saddle and ride.  Wild animals, ordinary pets and players should be ignored in default mode.
+- Put two eligible mounts near the shafts.  Check that the nearest hitch point wins.  Switch mounts, then hitch a lox again.
+- Check the rope ends, turns, slopes, stopping and unhitching, empty and loaded.  Walk the animal back against the wagon after detaching to check collision restoration.
+- Change riders between clients, travel out of range and back, then reload a hitched wagon.  Check for one active hitch, correct rope height on both clients and no changes in the inventory.
+- With AllowHumanPulling enabled, check the separate player pulling controls.
 
 ## Recovery acceptance
 
-1. Start a clean profile with the required dependencies and 0.11.4. Confirm successful startup and both wagon recipes. Repeat with the affected server's normal mod profile when available. The later ownership-display error must be absent; report any other patch exception separately.
+1. Start a clean profile with the required dependencies and 0.12.0. Confirm successful startup and both wagon recipes. Repeat with the affected server's normal mod profile when available. The later ownership-display error must be absent; report any other patch exception separately.
 2. On a backed-up 0.11.0 world, open both wagon types, move full and partial stacks, rearrange slots, use Take All and Stack All, then close and reopen. Count items in the character and wagon before and after. Repeat after save, quit and reload.
 3. Repeat the saved-item checks on a backed-up 0.11.2 world. Check independent map data, damage, cover, banner and lantern choices. No conversion is expected, but upgrade persistence has not been exercised locally.
 4. With an unhitched wagon, have two players take turns opening storage. Only one should edit at a time. Repeat with a player who did not construct the wagon; respect native ward/privacy checks.
@@ -13,7 +21,7 @@ Singleplayer preview, pre-1.0. Compilation and local checks do not establish nat
 
 ## Deferred changes
 
-Snow eligibility, righting, remote motion, interaction reach, Cargo floor collision and HUD naming use their 0.11.0 implementations. Do not treat the 0.11.1/0.11.2 acceptance expectations as claims for this preview.
+Snow eligibility, righting, remote motion, interaction reach, Cargo floor collision and HUD naming use their 0.11.0 implementations. Do not treat the 0.11.1/0.11.2 acceptance expectations as claims for this release.
 
 ## Visual checks
 

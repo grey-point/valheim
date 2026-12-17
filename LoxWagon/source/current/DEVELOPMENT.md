@@ -1,12 +1,12 @@
-# LoxWagon 0.11.4 development notes
+# LoxWagon 0.12.0 development notes
 
-Singleplayer visual preview.  No publication or in-game validation.
+## Mount hitch
+
+Both wagons use the same saved target ID and owner handoff.  WagonMount checks the saddle reference on a living, tamed animal even when the saddle is inactive.  The lox keeps its original joint and rope offsets.  Other mounts use the body capsule and joint-local mass scaling.  Run validation/check_network.py with --dotnet PATH to exercise the controller with simulated Unity and network boundaries.
 
 ## Visual pass
 
-The measured scene in assets/nomad-scene.json is the input.  The other assets, authoring tools and old preview images are retained as 0.11.3 references.  In particular, do not embed assets/nomad-geometry.bin.  The build runs scripts/bake_nomad.py and embeds the new files from build/ every time.  The contact layout is collected before scripts/nomad_finish.py applies the visual changes.  The finished mesh uses the same resource format and indexed position, normal and UV tuples.
-
-scripts/carving.py builds the original small atlas, wagon fittings and intermediate cargo ropes.  It reads validation/data/layout.json, checked against CargoLayout.cs by validation/check_geometry.py.  The binary contains LOX1, 128 × 128 RGB bytes and seven indexed meshes: Cargo, Nomad, three rope sets, wheel and shafts.  They share one material.  The meshes use Unity coordinates with reflected X.  Fit running gear only after Nomad has copied the native wheel.  The load levels own the ropes; enable/disable callbacks select the highest visible set without touching inventory or adding a per-frame updater.
+Use scripts/build.py to bake the current Nomad geometry, palette and load lashings.  The checked-in historical geometry binary is not the runtime input.  scripts/review.py generates the offline viewer.  For cargo edits, update validation/data/layout.json and run scripts/load_plan.py before the geometry, bearing and collision checks.
 
 ## Recovery baseline (historical, 0.11.3)
 
@@ -14,7 +14,7 @@ scripts/carving.py builds the original small atlas, wagon fittings and intermedi
 
 The only 0.11.3 runtime source change relative to that archive is BepInPlugin version 0.11.0 to 0.11.3. All geometry/resources, authoring inputs and inventory/chassis implementations remain at 0.11.0. No new restriction or migration is added. Native Container handles permissions, ownership, exclusive use and item persistence. WagonInventoryAccess, ShowForEditor and the lw_inventory_* session protocol are absent. The older inventory distance patch remains unchanged; the release does not claim universal compatibility with inventory-altering mods.
 
-The October 19 report shows the later ShowForEditor transpiler rejecting its instruction layout during startup. The reporter's complete log, exact game assemblies and mod profile are unavailable, so the trigger is not attributed to a named mod or game update. Reported 0.11.0 server stability is useful baseline evidence, not general multiplayer approval.
+The October 19 report shows the later ShowForEditor transpiler rejecting its instruction layout during startup. The reporter's complete log, exact game assemblies and mod profile are unavailable, so the trigger is not attributed to a named mod or game update.
 
 The 0.11.1/0.11.2 changes are intentionally deferred. Their native item serialization used the same inventory format, but real upgrade persistence must still be checked in Valheim. Existing session metadata is not migrated or erased; the restored implementation does not consume it.
 
@@ -64,7 +64,10 @@ From this directory, use Python 3.10+ with NumPy and SciPy.  Node is needed only
 python3 scripts/build.py --game-managed PATH --bepinex-core PATH --csc PATH --dotnet PATH
 python3 validation/check_nomad_resource.py --dotnet PATH
 python3 validation/check_nomad_runtime.py --dotnet PATH
+python3 validation/check_network.py --dotnet PATH
 python3 validation/check_geometry.py
+python3 validation/check_bearing.py
+python3 validation/check_collision.py
 python3 validation/check_release.py
 python3 validation/check_carving.py
 python3 scripts/package_release.py

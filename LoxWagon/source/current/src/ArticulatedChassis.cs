@@ -365,6 +365,7 @@ namespace HaldorWagonMod
                 joint.anchor=joint.transform.InverseTransformPoint(__instance.m_attachPoint.position);
                 joint.enableCollision=false;
                 chassis.desiredHitchAnchor=__instance.m_attachOffset;
+                if(!HaldorWagonPlugin.AllowHumanPulling.Value)WagonMount.FitJoint(joint);
                 float initialGap=AnchorError(joint);
                 joint.connectedAnchor=joint.connectedBody.transform.InverseTransformPoint(__instance.m_attachPoint.position);
                 joint.xMotion=joint.yMotion=joint.zMotion=ConfigurableJointMotion.Limited;

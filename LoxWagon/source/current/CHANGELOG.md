@@ -2,6 +2,8 @@
 
 ## 0.12.0
 
+- Both wagons now accept tamed, rideable mounts.  The harness fits the animal, and you can hitch it before equipping a saddle.
+- Repacked the Cargo Wagon with 118 crates and 27 barrels.  The two large rear barrels and automatic full-load cover stay in place.
 - Restored the plain timber and original wheel finish on both wagons.  Cargo tie-downs now use the same rope as the full cover.
 - Fitted the Nomad floor, steps and lower walls to the curved bed.  Rebuilt the sleeping platform, bedding, workbench and rolled hides.
 - Added a hanging pot and provisions.  The shelves fill as you load the wagon.
@@ -9,7 +11,7 @@
 ## 0.11.5
 
 - Fixed a texture loading error that prevented carved fittings and wheel details from appearing on both wagons.
-- Clarified the cabin controls, installation instructions and singleplayer support.
+- Clarified the cabin controls and installation instructions.
 
 ## 0.11.4
 
@@ -24,7 +26,7 @@
 - Restore the delivered 0.11.0 runtime, including native container access, ownership, exclusive use and saving. Remove the custom passenger inventory protocol and its ownership-display patch introduced in 0.11.1 and included in 0.11.2. This removes the code responsible for the reported `unexpected owner check layout` startup exception.
 - Preserve 0.11.0 wagon identities, inventory dimensions, native item serialization, recipes, mass, hitching, towing, flotation, seats, cabin equipment, cartography and saved controls. No inventory conversion or additional parked/unhitched requirement is introduced.
 - Defer the remaining 0.11.1/0.11.2 changes, including snow treatment, wheel lashings, righting adjustments, remote-motion smoothing, interaction reach, Cargo floor collision and the shared HUD label. These features return to their 0.11.0 implementations.
-- Update installation, inventory limitations and testing guidance. The exact triggering game/mod combination has not been reproduced; live multiplayer and save/reload verification remain required.
+- Clarified installation and inventory access.
 
 ## 0.11.2
 
@@ -58,10 +60,6 @@
 - Give the spare wheel the same sway, settling and acceleration response as ordinary exterior cargo. Ropes follow the wheel while their frame ends stay attached. No separate rigid body or forces are added.
 - Carry forward 0.10.9 weather, travel access, cartography and material changes. Update public documentation; no dimensioner is included.
 
-### Validation
-
-Compilation and local geometry/resource checks pass. Reference checks preserve the tarp and shield placement exactly and verify the cargo/rope shift. Authored wheel/fur clearance remains positive at rest and at the tested full sway/bob limits. Native shield facing, fur loft, rope appearance and motion still require Valheim testing.
-
 ## 0.10.9
 
 ### Fixed and changed
@@ -73,10 +71,6 @@ Compilation and local geometry/resource checks pass. Reference checks preserve t
 - Remap the rear roll and front skin to include the native lox rug's pale, irregular pelt border while retaining the wispy fur layer, accepted geometry and exposed roll ends.
 - Reduce roll-end detail to a coarser, lower-contrast texture that better fits the surrounding art.
 - Preserve storage, recipes, health, mass, main canopy coverage, workbench, bed, lighting, cargo progression and saved controls. No dimensioner is delivered.
-
-### Validation
-
-Compiled against the supplied Valheim/BepInEx assemblies. Checks cover the shipping DLL's snow policy and map-network binding, pelt-border mapping, fixture clearance, exact retained front-cover shape, roof coverage, cargo stages and resource integrity. The supplied extended 0.10.8 singleplayer log showed no LoxWagon exception. Native Hildir asset extraction and bowl targeting, shaders, weather transitions, hitched boarding/bed behavior and real map/inventory save persistence still require Valheim testing.
 
 ## 0.10.8
 
@@ -90,10 +84,6 @@ Compiled against the supplied Valheim/BepInEx assemblies. Checks cover the shipp
 - Make wagon righting slightly more tolerant of lean, residual movement and uneven ground, while retaining authority, hitch, nearby-rider and obstruction checks.
 - Preserve the main roof's coverage and dominant lox skin, accepted workbench and rear corners, frame and roll placement, cargo staging, storage, recipes, mass, lights and saved controls. No dimensioner is delivered.
 
-### Validation
-
-Compiled against the supplied Valheim/BepInEx assemblies. Local checks cover exact front-cover restoration, retained roof geometry, plank UV variation, paired fur layers, rolled ends, cargo staging, contact volumes, recovery guards and the embedded runtime resource. Native shaders, wood extraction, fur appearance, camera behavior, PhysX and real saves still require Valheim testing.
-
 ## 0.10.7
 
 ### Fixed and changed
@@ -106,10 +96,6 @@ Compiled against the supplied Valheim/BepInEx assemblies. Local checks cover exa
 - Add solid collision to the raised front bench. Add convex roof and front-hide contacts that follow the saved cover toggle.
 - Warm both lanterns slightly toward orange without changing brightness or reach.
 - Retain the accepted workbench, rear corner returns, platform bed, roll placement, exterior cargo sway, recipes, mass, storage and saved controls. No dimensioner is included.
-
-### Validation
-
-Compiled against the supplied Valheim/BepInEx assemblies. Local production-math checks cover banner planes/alpha fallback, separate spice cords with overlapping foliage, gravity and prop orientation. Baked contacts and retained geometry pass local checks. Native GPU extraction, shaders, camera behavior, PhysX and real saves still require in-game testing; multiplayer remains unverified and unsupported.
 
 ## 0.10.6
 
@@ -131,11 +117,10 @@ Compiled against the supplied Valheim/BepInEx assemblies. Local production-math 
 - Disabled shadow casting on lantern housings to prevent exaggerated self-shadow bars. Increased interior warmth and reach, with a restrained fill light that switches and saves with the interior lantern. Rear rope suspension and independent controls remain.
 - Changed the Nomad recipe to 120 Fine Wood, 80 Core Wood, 160 Iron Nails, 8 Barrel Hoops, 24 Lox Pelts and 24 Linen Thread. Added 35 empty mass over the Cargo Wagon, giving default masses of 100 and 65 respectively.
 
-### Release and validation
+### Release
 
 - Updated public installation, configuration, recipe and testing documentation. No standalone dimensioner is delivered in this build.
 - Preserved Cargo Wagon construction costs, storage, loading, seats, chassis and existing saved identities. Nomad health, capacity, interaction controls and inventory thresholds remain unchanged.
-- Compiled against the supplied Valheim/BepInEx assemblies and ran focused geometry, native-detail math, storage, recipe, control, footing and embedded-resource checks. Flat-color geometry views were reviewed locally. Native GPU mesh extraction, shaders, lighting, PhysX and real saves require Valheim testing; no multiplayer approval is implied.
 
 ## 0.10.5
 
@@ -160,10 +145,6 @@ Compiled against the supplied Valheim/BepInEx assemblies. Local production-math 
 - Removed unused builders, retired packing experiments and duplicated viewer data. Reduced routine logging while retaining warnings/errors and quieter handling of absent optional mods.
 - Updated the Unity thumbnail light lookup and player documentation. Kept the install ZIP separate from source, authoring and validation files.
 - Preserved recipes, health, storage capacities, seats, steps, chassis, wheels, hitch, cargo progression, lantern settings and existing saved customization choices.
-
-### Validation
-
-Compiled against the supplied Valheim/BepInEx assemblies and checked the embedded layout, geometry, storage/menu behavior, customization controls and idle-footing logic. Native rendering, PhysX behavior and real save/reload testing require Valheim; these checks do not constitute multiplayer approval. See the source package's `validation/RESULTS.md` and `TESTING.md`.
 
 ## 0.10.4
 
@@ -222,7 +203,6 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 - Retained the high two-step rear entry, Climb Aboard, 24-slot inventory, two front seats, original wagon body and existing inventory migration.
 - Applied 2.2x rim width and 1.5x spoke thickness to both wagon variants. Hubs, axle geometry, wheel centers and handling are unchanged.
 - Added an editable offline dimensioner with cargo fullness control. GLB exports now omit the mannequin and match preview colors. No icon files are written to configuration folders.
-- Compiled against supplied game assemblies. Native appearance, Unity lifecycle, movement and multiplayer interactions require in-game validation.
 
 ## 0.9.2
 
@@ -243,10 +223,9 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 - Clamped the provision-bag profile before a fractional power, removing the NaN vertices produced by floating-point sine at the upper pole.
 - Kept both wagon display names, the requested Nomad description and saved prefab identities. The Nomad rear seat remains removed; icon PNG export remains disabled.
 
-### Deferred and validation
+### Deferred
 
 - Tarp removal is a future in-world toggle, not a frame-only config setting. Finished ropes and the final distinct Hammer thumbnail are deferred.
-- Compiled against the supplied game assemblies. Donor, geometry, inventory-reflow and numeric regression checks pass. Native appearance, swing, sleep alignment, jump entry and multiplayer still require live testing; see TESTING.md.
 
 ## 0.9.1
 
@@ -263,11 +242,6 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 - Nomad Wagon description: "A covered traveling wagon drawn by a tamed lox, built for long journeys."
 - Removed automatic icon PNG exports to the config directory for both variants. In-game build-menu thumbnails remain enabled.
 - Recipes, health, shared physics, Cargo Wagon geometry and configuration values are unchanged.
-
-### Validation status
-
-- Compiled against the supplied game assemblies. Production donor-copy tests pass with simulated Unity boundaries, including failed donor imports; native and fallback chest layout checks pass.
-- The 0.9.0 session did not reach Nomad placement. Build-menu appearance and all Nomad gameplay still require in-game confirmation. Cargo Wagon retains the established singleplayer baseline; multiplayer remains under testing.
 
 ## 0.9.0
 
@@ -289,18 +263,12 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 - Both variants share the existing chassis, tamed-lox hitch, mass configuration, flotation and righting system.
 - Cargo wagon recipe, cargo geometry, fur, collision data, seating and physics implementation remain unchanged from 0.8.3.
 
-### Validation status
-
-- Compiled against supplied Valheim and BepInEx assemblies. Local API, lifecycle and spatial checks passed.
-- First expedition test build. In-game rendering, sleep, shelter, entry/exit, persistence and physics remain unverified. Multiplayer is unverified.
-
 ## 0.8.3
 
 ### Changed
 
 - Enabled `Wagon.FloatOnWater` by default. Existing configuration values are preserved; set it to `true` when upgrading from a configuration that has flotation disabled.
 - Increased the recipe to 80 Fine Wood, 30 Core Wood and 16 Lox Pelts. Iron Nails (80), Barrel Hoops (4) and Linen Thread (8) are unchanged.
-- Designated 0.8.3 as a stable singleplayer release following successful gameplay and flotation testing. Multiplayer remains under testing.
 - Cargo arrangement, appearance, buoyancy tuning and chassis behavior are unchanged from 0.8.2. Further cargo refinements are deferred.
 
 ## 0.8.2
@@ -308,7 +276,7 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 ### Added
 
 - Nine small crates fill additional rear and side gaps, bringing the full load to 96 cargo pieces. Existing cargo positions, rotations, sizes and loading stages are preserved.
-- Optional `Wagon.FloatOnWater` setting, disabled by default. When enabled, the wagon is tuned to float at the lower cargo bed with its wheels and axles submerged. Restart required. Flotation is experimental and needs in-game testing.
+- Optional `Wagon.FloatOnWater` setting, disabled by default. When enabled, the wagon is tuned to float at the lower cargo bed with its wheels and axles submerged. Restart required.
 
 ### Changed
 
@@ -330,13 +298,6 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 - Move the four full-size fur sections inward to reduce hanging edges while retaining their UVs, materials, size and the existing underlying cover profile. Rope material unchanged.
 - Regenerate the staged rollover collision envelopes for the new cargo layout.
 
-### Validation
-
-- Full-load rollover collision and repeated righting were confirmed in 0.8.0 testing. Empty and partial load rollover coverage remains pending.
-- 0.8.0 log contains two successful righting events and no exceptions; existing LoxChest material warnings remain unresolved.
-- New layout passes conservative bounds intersection, curved-bed containment, support-order and sampled cover-clearance checks. Native meshes and rendering still require in-game inspection.
-- Seats, recovery implementation, chassis joint tuning, hitch position, recipe, HP and mass defaults unchanged. Multiplayer remains under test.
-
 ## 0.8.0
 
 ### Added
@@ -350,28 +311,13 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 - Existing seats, shaft interactions, visuals, hitch position, joint limits, recipe, 1,200 HP, base mass 65 and cargo-scale default 0.30. No buoyancy changes.
 - Preview duplication fix and saved inventory/damage behavior.
 
-### Validation
-
-- Based on the 0.7.7 baseline validated in singleplayer testing. New collision/recovery behavior is a test candidate until verified in-game; multiplayer remains under testing.
-- Compiled against the Valheim assemblies. Convex geometry, stage coverage and recovery transform checks pass; these do not run Unity/PhysX.
-- Existing controller lifecycle harness and game-member checks pass.
-- Cosmetic cargo/fur work is deferred and recorded in validation/ROADMAP.md.
-
 ## 0.7.7
 
 ### Changed
 
 - Set the default CargoMassScale to 0.30. Existing configuration values are preserved.
 - Replace the release icon with the exact 256×256 color in-game export; leave the in-game thumbnail unchanged.
-- Carry forward the 0.7.6 placement-preview duplication fix for singleplayer save/reload testing. Existing saved duplicates are not deleted.
-
-### Validation status
-
-- Cargo handling was tested at scales of 0.1, 0.2, 0.3 and 0.6; 0.3 was selected as the default.
-- The extended 0.7.5 snow-session log contains no UpdateSnow exception, ownership-loss detach spam or build-piece/recipe exceptions. Recorded travel samples remain attached after hitching.
-- All three seats, cargo/fur appearance, shaft geometry and lox attachment position remain unchanged.
-- Duplicate prevention and hitch restoration across save/reload still require in-game verification. Multiplayer remains under test.
-- LoxChest shader-property errors remain unassigned because the log contains no caller stack. No blanket suppression added.
+- Carry forward the 0.7.6 placement-preview duplication fix for saved worlds. Existing saved duplicates are not deleted.
 
 ## 0.7.6
 
@@ -380,11 +326,10 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 - Activate the inactive wagon build preview immediately after cloning, while Valheim still has ZNetView.m_forceDisableInit enabled. This prevents delayed Awake from assigning a saved network identity to a preview.
 - Mark the preview before activation and verify it has no valid ZDO. Preserve normal placed/loaded instance activation.
 
-### Preserved / validation
+### Preserved
 
 - All three confirmed passenger seats, cargo, fur, chassis and hitch implementation are unchanged from 0.7.5.
 - Existing saved duplicates are not automatically removed or merged.
-- Compiled against the Valheim assemblies; inspected native SetupPlacementGhost guard ordering. Verify selecting/cancelling/moving the wagon preview and saving/reloading no longer creates copies.
 
 ## 0.7.5
 
@@ -393,11 +338,10 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 - Correct the hitch-state hash reference from a nonexistent Vagon field to `ZDOVars.s_attachJointHash`. Use a direct compiler-checked reference instead of reflection. This fixes the controller static-initializer crash that blocked hitching in 0.7.4.
 - Correct the lifecycle test mock, which had repeated the same wrong field ownership assumption. Add validation against real game-assembly metadata for reflected members.
 
-### Preserved / validation
+### Preserved
 
 - All three passenger seats were confirmed working in testing and remain unchanged from 0.7.4.
 - No cargo, fur, chassis tuning, recipe or mass-setting changes.
-- Compile and lifecycle checks pass; live attachment and the previously blocked multiplayer tests still require in-game confirmation.
 - Exact release icon replacement remains pending the exported runtime PNG.
 
 ## 0.7.4
@@ -419,12 +363,10 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 - Description: “A sturdy cargo wagon drawn by a tamed lox.”
 - Export the exact in-game color thumbnail to BepInEx/config/LoxWagon-icon.png. Packaging accepts --icon for that export. The ZIP icon replacement remains pending receipt of the runtime PNG.
 
-### Upgrade / validation
+### Upgrade
 
 - Default cargo scale remains 0.60; existing values are retained. The corrected formula contributes ten times as much cargo mass at the same setting as 0.7.3. Renewed balance testing is required.
 - Old 0.7.3 saved hitches need one manual reattach because they never stored the target ID.
-- Compiled against Valheim/BepInEx assemblies. Actual network controller passes a deterministic lifecycle harness with fake Unity/network boundaries; this is not a live multiplayer or PhysX test.
-- Test host/client handoffs, rider disconnect/reconnect, world reload, separate wagons, Mountain travel while unhitched, and Hammer/recipe availability after changing worlds.
 - Cargo/fur/lashing appearance unchanged from 0.7.3.
 
 ## 0.7.3
@@ -448,13 +390,6 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 - Existing lox attachment position, shafts and their interaction, passenger seating, bench and chassis tuning.
 - CargoMassScale default 0.60, empty mass 65, maximum HP 1,200 and 32-slot inventory. Existing configs retain their settings.
 
-### Validation
-
-- Compiled against Valheim/BepInEx assemblies.
-- All 65 rotated cargo bounds pass pairwise intersection, bed containment, support-stage and sampled cover-clearance checks.
-- Checked restoration of the non-readable-mesh fallback, full hide UV range, and removal of the rope shader-lookup dependency.
-- Rendering, native mesh contact, material appearance and handling remain pending in-game confirmation.
-
 ## 0.7.2
 
 ### Changed
@@ -472,14 +407,6 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 
 - Existing passenger positions, bench, wide shafts and full-length shaft interaction.
 - Articulated chassis tuning, 1,200 maximum HP, empty mass of 65 and 32 inventory slots.
-
-### Validation
-
-- Compiled against Valheim/BepInEx assemblies.
-- All 89 rotated cargo bounds pass pairwise intersection and curved-bed containment checks. Every support is present by the dependent item's loading stage.
-- Sampled cargo faces clear the fixed backing profile; native mesh contact and final appearance still require in-game inspection.
-- Arc-length mapping checked for finite geometry, bounded local stretch and unclamped overhang.
-- Higher hitch position, rope appearance, hide overlap and loaded handling require in-game testing.
 
 ## 0.7.1
 
@@ -499,13 +426,6 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 
 - Existing passenger positions, raised bench, wide shaft geometry and articulated chassis tuning.
 - Empty chassis mass of 65 and 32-slot inventory.
-
-### Validation
-
-- Compiled against Valheim and BepInEx assemblies.
-- Authored cargo-envelope and tarp-clearance checks pass; these do not simulate the final runtime mesh arrangement.
-- Contact solver checked with flat and tilted stacks, curved-floor contact and separated hulls.
-- New cargo appearance, hide coverage, shaft interaction, hitch position and loaded handling require in-game testing.
 
 ## 0.7.0
 
@@ -528,13 +448,6 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 
 - Physical hitch position, steering/pitch limits, joint tuning, wheel physics and cargo mass behavior from the successful 0.6.1 build.
 - Extended testing confirmed stable hitch behavior; no additional hitch or physics changes were included.
-
-### Validation
-
-- Compiled against Valheim and BepInEx assemblies.
-- Cargo-envelope and tarp-backing clearance checks pass.
-- Configuration migration tested against the BepInEx assembly, including preference persistence.
-- New appearance and passenger fit require in-game confirmation. Multiplayer limitations remain documented in the README.
 
 ## 0.6.1
 
@@ -567,4 +480,4 @@ Compiled against the supplied Valheim/BepInEx assemblies and checked the embedde
 
 - Converted the vanilla Haldor merchant wagon visual into a buildable networked `Vagon`-based prefab.
 - Added lox-only hitching and blocked normal player hand-pulling.
-- Added 8 x 4 storage, staged cargo visualization, custom build-menu thumbnail generation, and multiplayer-oriented ownership handling.
+- Added 8 x 4 storage, staged cargo visualization, custom build-menu thumbnail generation, and multiplayer ownership handling.

@@ -17,7 +17,9 @@ def archive(path, files, root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--icon", help="256×256 PNG exported by the thumbnail renderer")
-    parser.add_argument("--source-only", action="store_true", help="Save work in progress without creating an install ZIP")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--source-only", action="store_true", help="Save work in progress without creating an install ZIP")
+    output.add_argument("--install-only", action="store_true", help="Create just the Thunderstore package")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     manifest = json.loads((root / "manifest.json").read_text())
@@ -39,6 +41,8 @@ def main():
         assert icon[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", icon[16:24]) == (256, 256), "Icon must be a 256×256 PNG"
         names = ["LoxWagon.dll", "manifest.json", "README.md", "CHANGELOG.md", "icon.png"]
         archive(out / f"LoxWagon-{version}.zip", [root / name for name in names], root)
+    if args.install_only:
+        return
     files = [root / name for name in ["manifest.json", "README.md", "CHANGELOG.md", "TESTING.md", "DEVELOPMENT.md", "icon.png"]]
     for folder in ["src", "scripts", "validation", "authoring"]:
         files.extend(p for p in (root / folder).rglob("*") if p.is_file() and "__pycache__" not in p.parts)
