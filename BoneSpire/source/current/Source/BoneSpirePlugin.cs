@@ -18,7 +18,7 @@ public sealed class BoneSpirePlugin : BaseUnityPlugin
 {
 	public const string Guid = "greypoint.bonespire";
 
-	public const string Version = "0.2.0";
+	public const string Version = "0.2.1";
 
 	public const string GreaterName = "gp_bonespire_greater";
 
@@ -45,7 +45,7 @@ public sealed class BoneSpirePlugin : BaseUnityPlugin
 			_harmony.PatchAll(typeof(BoneSpirePlugin).Assembly);
 			PrefabManager.OnVanillaPrefabsAvailable += Register;
             Application.logMessageReceived += RendererAudit.Observe;
-			Log.LogInfo("Bone Spire 0.2.0: hooks installed; waiting for vanilla prefabs");
+			Log.LogInfo("Bone Spire 0.2.1: hooks installed; waiting for vanilla prefabs");
 		}
 		catch (Exception ex)
 		{

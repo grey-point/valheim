@@ -49,7 +49,7 @@ if(loads.Count!=2)errors.Add("Review changed Inventory.Load overloads");
 var zdos=game.MainModule.Types.Single(t=>t.Name=="ZDOMan").Fields.SingleOrDefault(f=>f.Name=="m_objectsByID");
 if(zdos?.FieldType.FullName!="System.Collections.Generic.Dictionary`2<ZDOID,ZDO>")errors.Add("ZDO index reflection contract changed");
 if(mod.MainModule.AssemblyReferences.Any(r=>r.Name=="Assembly-CSharp"))errors.Add("Obsolete assembly reference");
-if(mod.Name.Version!=new Version(0,2,0,0))errors.Add("Unexpected assembly version");
+if(mod.Name.Version!=new Version(0,2,1,0))errors.Add("Unexpected assembly version");
 foreach(string field in new[]{"m_width","m_height"})
  if(inventory.Fields.SingleOrDefault(f=>f.Name==field)?.FieldType.FullName!="System.Int32")errors.Add("Inventory resize reflection contract changed: "+field);
 var gui = game.MainModule.Types.Single(t => t.Name == "InventoryGui");

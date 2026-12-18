@@ -1,6 +1,6 @@
 {
   "name": "BoneSpire",
-  "version_number": "0.2.0",
+  "version_number": "0.2.1",
   "website_url": "",
   "description": "Build growing bone spires, hang Dvergr Lanterns, and protect your settlement from hostile spawns.",
   "dependencies": [

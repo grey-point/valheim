@@ -1,4 +1,4 @@
-# Bone Spire 0.2.0
+# Bone Spire 0.2.1
 
 Build Greater and Lesser Bone Spires to protect your settlement.  The Greater grows a layer of skulls and carries up to four hanging Dvergr Lanterns.  Bound bundles of long bones cover the Lesser as it fills.
 

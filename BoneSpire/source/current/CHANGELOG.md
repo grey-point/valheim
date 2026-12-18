@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Lightened the Lesser Spire lashings and Greater Spire lantern ropes for better visibility.
+
 ## 0.2.0
 
 - The Greater Bone Spire now grows a single layer of skulls around its timber frame, with an open crown.
