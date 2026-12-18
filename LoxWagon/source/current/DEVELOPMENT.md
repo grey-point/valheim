@@ -1,8 +1,12 @@
-# LoxWagon 0.12.0 development notes
+# LoxWagon 0.12.1 development notes
 
 ## Mount hitch
 
 Both wagons use the same saved target ID and owner handoff.  WagonMount checks the saddle reference on a living, tamed animal even when the saddle is inactive.  The lox keeps its original joint and rope offsets.  Other mounts use the body capsule and joint-local mass scaling.  Run validation/check_network.py with --dotnet PATH to exercise the controller with simulated Unity and network boundaries.
+
+## Cargo cover and lashings
+
+The placement data drives the cover in scripts/drape.py and the four rope sets in scripts/carving.py.  Run scripts/load_plan.py after editing those inputs, then rebuild.  The old cover.npy is historical.  The collision check tests the rear passenger recess separately from the cargo contact checks.
 
 ## Visual pass
 

@@ -8,14 +8,18 @@ from scipy.spatial import ConvexHull
 from cargo_contact import shape
 r=Path(__file__).resolve().parents[1]
 data=json.loads((r/'validation/data/layout.json').read_text())
-H=np.load(r/'validation/data/cover.npy')
+from drape import surface
+H=surface(data)
 rows=[];report=[]
 for stage in range(7):
- for bay in range(2):
+ # Do not fill the rear seat recess with a single hull spanning both stacks.
+ for bay in range(4):
   points=[]
   for it in data['items']:
-   if it['stage']!=stage or (it['position'][2]>=.6)!=bool(bay):continue
-   points.extend(shape(it,data['sizes']))
+   if it['stage']!=stage:continue
+   v=shape(it,data['sizes'])
+   section=0 if it['position'][2]<.6 else 2 if v[:,0].max()<-.30 else 3 if v[:,0].min()>.30 else 1
+   if section==bay:points.extend(v)
   if not points:continue
   rows.append((stage,f'CargoHull{stage}_{bay}',np.array(points)))
 # Full cover: sample every row and five transverse profile landmarks. Convex

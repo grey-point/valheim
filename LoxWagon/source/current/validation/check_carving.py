@@ -44,14 +44,14 @@ def mesh(f,width):
 
 
 f = embedded('carving.bin')
-assert f.read(4)==b'LOX2'
-for index in range(3):
+assert f.read(4)==b'LOX3'
+for index in range(4):
     v,t = mesh(f,5)
     assert len(v)<65536 and v[:,3:].min()>=0 and v[:,4].max()<=1
     a,b,c = v[t,:3].transpose(1,0,2)
     assert np.all(np.linalg.norm(np.cross(b-a,c-a),axis=1)>1e-8)
 assert not f.read(1)
-print('PASS: three embedded load lashings, no invalid faces.')
+print('PASS: four embedded load lashings, no invalid faces.')
 
 f = embedded('nomad-geometry.bin')
 magic,version,size = ints(f,3)
@@ -89,10 +89,13 @@ for level in range(3,6):
     for path in paths:
         span = path[18:-18]
         assert np.all(np.diff(span[:,0])>0)
+        nearest = np.inf
         for z in span[0,2]+np.linspace(-.022,.022,13):
             a,b = edges[(edges[:,0,2]<z)!=(edges[:,1,2]<z)].transpose(1,0,2)
             q = a + (b-a)*((z-a[:,2])/(b[:,2]-a[:,2]))[:,None]
             gap = np.interp(q[:,0],span[:,0],span[:,1])-q[:,1]
             assert gap.min()>=.022, (level,z,gap.min())
+            nearest = min(nearest,gap.min())
+        assert nearest < .036, (level,'unseated tie',nearest)
 print('PASS: twelve rope spans clear their oriented loads across the rope width.')
 

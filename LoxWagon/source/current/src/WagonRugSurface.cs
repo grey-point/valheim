@@ -70,53 +70,55 @@ namespace HaldorWagonMod
             HaldorWagonPlugin.Log.LogDebug("Native lox fur surface ready: "+cached.Length+" render parts; four proportionally scaled overlapping hides; original rug shader, alpha and normal maps retained");
         }
 
-        // Exact interpolation of the accepted tarp triangles. Fur height follows
-        // the outward normal; the original cover and its cargo clearance do not move.
-        private static void Sample(Mesh cover,Vector3[] vertices,Vector3[] normals,float u,float v,out Vector3 p,out Vector3 n)
+        // Measure each transverse strip in fabric metres, so the native rug
+        // follows the shoulders rather than stretching vertically down them.
+        private sealed class Strip
         {
-            const int nx=24,nz=48;
-            float fx=Mathf.Clamp01(u)*nx,fz=Mathf.Clamp01(v)*nz;
-            int x=Mathf.Min((int)fx,nx-1),z=Mathf.Min((int)fz,nz-1);float a=fx-x,b=fz-z;
-            int i=z*(nx+1)+x,j=i+nx+1;
-            if(a+b<=1){p=vertices[i]*(1-a-b)+vertices[i+1]*a+vertices[j]*b;n=normals[i]*(1-a-b)+normals[i+1]*a+normals[j]*b;}
-            else {p=vertices[j+1]*(a+b-1)+vertices[j]*(1-a)+vertices[i+1]*(1-b);n=normals[j+1]*(a+b-1)+normals[j]*(1-a)+normals[i+1]*(1-b);}
-            n.Normalize();
-        }
-        // Intrinsic metres across the cover: follow arc length instead of
-        // stretching a planar hide down a steep height-field slope.
-        private sealed class ArcPath
-        {
-            internal Vector3[] Points;internal float[] Distances;
-            internal ArcPath(Vector3[] points){Points=points;Distances=new float[points.Length];for(int i=1;i<points.Length;i++)Distances[i]=Distances[i-1]+Vector3.Distance(points[i-1],points[i]);}
-            internal Vector3 At(float distance)
+            private readonly float[] distance=new float[25];
+            internal Strip(Vector3[] cv,int row)
             {
-                float target=distance+Distances[Distances.Length-1]*.5f;int i=1;
-                while(i<Points.Length-1&&Distances[i]<target)i++;
-                return Vector3.LerpUnclamped(Points[i-1],Points[i],(target-Distances[i-1])/(Distances[i]-Distances[i-1]));
+                for(int i=1;i<25;i++)
+                    distance[i]=distance[i-1]+Vector3.Distance(cv[row*25+i-1],cv[row*25+i]);
+            }
+            internal float Column(float across)
+            {
+                float d=across+distance[24]*.5f;
+                if(d<0)return d/.135f;
+                if(d>distance[24])return 24+(d-distance[24])/.135f;
+                int i=1;
+                while(i<24 && distance[i]<d)i++;
+                return i-1+(d-distance[i-1])/(distance[i]-distance[i-1]);
             }
         }
-        private static ArcPath[] rows,longitudes;
-        internal static void PrepareSurface(Vector3[] cv)
+        private static Strip[] rows;
+        private static void PrepareSurface(Vector3[] cv)
         {
-            rows=new ArcPath[49];var centre=new Vector3[49];
-            for(int z=0;z<49;z++){var row=new Vector3[25];Array.Copy(cv,z*25,row,0,25);rows[z]=new ArcPath(row);centre[z]=row[12];}
-            longitudes=new ArcPath[161];
-            for(int x=0;x<161;x++){var path=new Vector3[49];for(int z=0;z<49;z++)path[z]=rows[z].At((x-80)*.05f);longitudes[x]=new ArcPath(path);}
+            rows=new Strip[49];
+            for(int z=0;z<rows.Length;z++)rows[z]=new Strip(cv,z);
         }
         private static Vector3 SurfacePoint(Vector3[] cv,float across,float along)
         {
-            float f=across/.05f+80;int x=Mathf.Clamp(Mathf.FloorToInt(f),0,159);
-            float core=Mathf.Clamp(along,-1.9f,1.9f),overhang=along-core;
-            // Free ends bridge the sharp front/rear shoulder rather than stretching into it.
-            var p=Vector3.LerpUnclamped(longitudes[x].At(core),longitudes[x+1].At(core),f-x)
-                +new Vector3(0,-Mathf.Abs(overhang)*.25f,overhang*.968246f);
-            if(p.x>=-1.62f&&p.x<=1.62f&&p.z>=-1.73f&&p.z<=2.86f)
-            {
-                float fx=(p.x+1.62f)/3.24f*24,fz=(p.z+1.73f)/4.59f*48;
-                int ix=Mathf.Min((int)fx,23),iz=Mathf.Min((int)fz,47);float a=fx-ix,b=fz-iz;int i=iz*25+ix;
-                float height=a+b<=1?cv[i].y*(1-a-b)+cv[i+1].y*a+cv[i+25].y*b:cv[i+26].y*(a+b-1)+cv[i+25].y*(1-a)+cv[i+1].y*(1-b);
-                p.y=Mathf.Max(p.y,height+.003f);
-            }
+            float length=Mathf.Clamp(along,-2.295f,2.295f);
+            float fz=(length+2.295f)*48/4.59f;
+            int z=Mathf.Min((int)fz,47);
+            float b=fz-z;
+            float column=Mathf.Lerp(rows[z].Column(across),rows[z+1].Column(across),b);
+            float fx=Mathf.Clamp(column,0,24);
+            int x=Mathf.Min((int)fx,23);
+            float a=fx-x;
+            int i=z*25+x;
+            var p=a+b<=1?cv[i]*(1-a-b)+cv[i+1]*a+cv[i+25]*b
+                        :cv[i+26]*(a+b-1)+cv[i+25]*(1-a)+cv[i+1]*(1-b);
+            // Beyond the final support the hide curls down under its own
+            // weight. Keep the back hem above the rider and the sides
+            // inside the rail wraps. No flat extension past the load.
+            float end=Mathf.Abs(along-length),side=Mathf.Abs(column-fx)*.135f;
+            float curl=1-Mathf.Exp(-end/.235f);
+            float fold=1-Mathf.Exp(-side/.14f);
+            p.z+=Mathf.Sign(along)*(.218f*curl+.026f*end);
+            p.x+=Mathf.Sign(across)*(.094f*fold+.024f*side);
+            p.y-=(end-.205f*curl)*(.61f+.065f*Mathf.Cos(7*across));
+            p.y-=side*(.62f+.072f*Mathf.Sin(8*along+across));
             return p;
         }
         private static void Drape(Vector3[] cv,float across,float along,out Vector3 p,out Vector3 n)
@@ -126,24 +128,12 @@ namespace HaldorWagonMod
             var b=SurfacePoint(cv,across,along+.01f)-SurfacePoint(cv,across,along-.01f);
             n=Vector3.Cross(b,a).normalized;if(n.y<0)n=-n;
         }
-        internal static Vector3 LashingPoint(Vector3[] cv,Vector3 target)
-        {
-            float s=target.x,t=target.z-.565f;
-            for(int i=0;i<10;i++)
-            {
-                var p=SurfacePoint(cv,s,t);var ds=(SurfacePoint(cv,s+.002f,t)-p)/.002f;var dt=(SurfacePoint(cv,s,t+.002f)-p)/.002f;
-                float dx=target.x-p.x,dz=target.z-p.z,det=ds.x*dt.z-dt.x*ds.z;
-                if(Mathf.Abs(det)<.001f)break;
-                s+=Mathf.Clamp((dx*dt.z-dz*dt.x)/det,-.5f,.5f);t+=Mathf.Clamp((dz*ds.x-dx*ds.z)/det,-.5f,.5f);
-            }
-            Vector3 point,normal;Drape(cv,s,t,out point,out normal);return point+normal*.028f;
-        }
         private static Surface[] Warp(List<Part> parts,Mesh cover)
         {
             var points=parts.SelectMany(part=>part.Mesh.vertices.Select(p=>part.ToRug.MultiplyPoint3x4(p))).ToArray();
             var bounds=new Bounds(points[0],Vector3.zero);foreach(var p in points)bounds.Encapsulate(p);
             if(bounds.size.x<.2f||bounds.size.z<.2f||bounds.size.y>1f)throw new Exception("Unexpected rug orientation/thickness "+bounds);
-            var cv=cover.vertices;var cn=cover.normals;var result=new List<Surface>();
+            var cv=cover.vertices;var result=new List<Surface>();
             PrepareSurface(cv);
             float uniformScale=3.75f/Mathf.Max(bounds.size.x,bounds.size.z);
             for(int hide=0;hide<4;hide++)
@@ -195,8 +185,10 @@ namespace HaldorWagonMod
         private static float CompressedHeight(float v,float height)
         {
             float distance=100f;
-            foreach(int row in new[]{3,17,32,45})distance=Mathf.Min(distance,Mathf.Abs(v-row/48f)*4.59f);
-            return Mathf.Lerp(.004f,height,Mathf.Clamp01((distance-.04f)/.09f));
+            foreach(int row in CargoLayout.TieRows)distance=Mathf.Min(distance,Mathf.Abs(v-row/48f)*4.59f);
+            // Keep the overlapping hides at distinct depths even under tension.
+            float free=Mathf.SmoothStep(0,1,Mathf.Clamp01((distance-.065f)/.145f));
+            return Mathf.Lerp(.007f+.15f*height,height,free);
         }
         // Runtime rug meshes are GPU-only in the tested game build. Recreate
         // the surface using the original complete alpha/normal-map materials.
@@ -215,7 +207,7 @@ namespace HaldorWagonMod
                 if(donor==null){HaldorWagonPlugin.Log.LogWarning("Lox hide layer not found: "+name);continue;}
                 for(int hide=0;hide<4;hide++)
                 {
-                    const int cells=32;var verts=new List<Vector3>();var normals=new List<Vector3>();var uv=new List<Vector2>();var triangles=new List<int>();
+                    const int cells=56;var verts=new List<Vector3>();var normals=new List<Vector3>();var uv=new List<Vector2>();var triangles=new List<int>();
                     float angle=angles[hide]*Mathf.Deg2Rad;
                     for(int z=0;z<=cells;z++)for(int x=0;x<=cells;x++)
                     {

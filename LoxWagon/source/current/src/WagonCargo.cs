@@ -48,11 +48,14 @@ namespace HaldorWagonMod
                     var stage=new GameObject("CargoAt"+thresholds[i]+"Percent");stage.transform.SetParent(root.transform,false);stage.SetActive(false);
                     stages[i]=stage.transform;entries.Add(new Vagon.LoadData{m_gameobject=stage,m_minPercentage=thresholds[i]});
                 }
+                var lighting=new GameObject("CargoLightSample").transform;
+                lighting.SetParent(root.transform,false);
+                lighting.localPosition=new Vector3(0,3.05f,.56f);
                 foreach(var item in CargoLayout.Items)
                 {
                     var selected=item.Kind[0]=='C'?crate:barrel;
                     if(selected==null)continue;
-                    PlaceFixed(selected,stages[item.Stage],item);count++;
+                    PlaceFixed(selected,stages[item.Stage],item,lighting);count++;
                 }
                 WagonCollision.BuildCargo(stages);
                 try { WagonCarving.AddLashings(stages); }
@@ -65,7 +68,7 @@ namespace HaldorWagonMod
             catch { UnityEngine.Object.DestroyImmediate(root);throw; }
         }
 
-        private static void PlaceFixed(Model model,Transform stage,CargoLayout.Item item)
+        private static void PlaceFixed(Model model,Transform stage,CargoLayout.Item item,Transform lighting)
         {
             var bounds=new Bounds(model.Corners[0],Vector3.zero);
             foreach(var p in model.Corners)bounds.Encapsulate(p);
@@ -83,25 +86,40 @@ namespace HaldorWagonMod
                 part.transform.localPosition=(Vector3)p.Matrix.GetColumn(3)-bounds.center;
                 part.transform.localRotation=Quaternion.LookRotation(p.Matrix.GetColumn(2),p.Matrix.GetColumn(1));
                 part.transform.localScale=new Vector3(p.Matrix.GetColumn(0).magnitude,p.Matrix.GetColumn(1).magnitude,p.Matrix.GetColumn(2).magnitude);
-                part.AddComponent<MeshFilter>().sharedMesh=p.Mesh;part.AddComponent<MeshRenderer>().sharedMaterials=p.Materials;
+                part.AddComponent<MeshFilter>().sharedMesh=p.Mesh;
+                var renderer=part.AddComponent<MeshRenderer>();
+                renderer.sharedMaterials=p.Materials;
+                // Sample indirect light from the same point on the moving load.
+                renderer.probeAnchor=lighting;
             }
         }
 
-        private static void Rope(Transform parent,string name,IEnumerable<Vector3> points,Material material,float width)
+        // The donor can be inactive. Pick the first populated detail level for
+        // each group, including groups on the cart above the load variant.
+        private static HashSet<MeshRenderer> CargoRenderers(GameObject source)
         {
-            var go=new GameObject(name);go.transform.SetParent(parent,false);
-            var line=go.AddComponent<LineRenderer>();line.useWorldSpace=false;line.sharedMaterial=material;
-            line.startWidth=line.endWidth=width;line.numCornerVertices=3;line.numCapVertices=3;
-            var array=points.ToArray();line.positionCount=array.Length;line.SetPositions(array);
+            var available=new HashSet<MeshRenderer>(source.GetComponentsInChildren<MeshFilter>(true)
+                .Where(f=>f.sharedMesh!=null).Select(f=>f.GetComponent<MeshRenderer>()).Where(r=>r!=null));
+            foreach(var group in source.GetComponentsInChildren<LODGroup>(true)
+                .Concat(source.GetComponentsInParent<LODGroup>(true)).Distinct())
+            {
+                var levels=group.GetLODs().Select(l=>l.renderers.OfType<MeshRenderer>()
+                    .Where(available.Contains).ToArray()).Where(level=>level.Length>0).ToArray();
+                if(levels.Length<2)continue;
+                available.ExceptWith(levels.Skip(1).SelectMany(level=>level).Except(levels[0]));
+            }
+            return available;
         }
         private static Model Read(GameObject source)
         {
             var model=new Model{Name=source.name};
-            foreach(var f in source.GetComponentsInChildren<MeshFilter>(true))
+            foreach(var renderer in CargoRenderers(source))
             {
-                var renderer=f.GetComponent<MeshRenderer>();if(f.sharedMesh==null||renderer==null)continue;
+                var f=renderer.GetComponent<MeshFilter>();
                 var matrix=source.transform.worldToLocalMatrix*f.transform.localToWorldMatrix;
-                model.Parts.Add(new MeshPart{Mesh=f.sharedMesh,Materials=renderer.sharedMaterials,Matrix=matrix});
+                var materials=renderer.sharedMaterials;
+                if(model.Parts.Any(p=>p.Mesh==f.sharedMesh && p.Matrix==matrix && p.Materials.SequenceEqual(materials)))continue;
+                model.Parts.Add(new MeshPart{Mesh=f.sharedMesh,Materials=materials,Matrix=matrix});
                 var b=f.sharedMesh.bounds;
                 for(int x=-1;x<=1;x+=2)for(int y=-1;y<=1;y+=2)for(int z=-1;z<=1;z+=2)
                     model.Corners.Add(matrix.MultiplyPoint3x4(b.center+Vector3.Scale(b.extents,new Vector3(x,y,z))));
@@ -118,13 +136,7 @@ namespace HaldorWagonMod
             {
                 float u=x/(float)nx,v=z/(float)nz;
                 float px=Mathf.Lerp(-1.62f,1.62f,u),pz=Mathf.Lerp(-1.73f,2.86f,v);
-                // Leave the four tied stations and full clearance envelope in
-                // place. Loose folds lift off the packed goods between ropes.
-                float distance = Mathf.Min(Mathf.Min(Mathf.Abs(z-3), Mathf.Abs(z-17)),
-                                           Mathf.Min(Mathf.Abs(z-32), Mathf.Abs(z-45)));
-                float slack = Mathf.Sin(Mathf.Min(distance/7f,1f)*Mathf.PI*.5f);
-                float fold = .033f+.018f*Mathf.Cos(14f*u+6f*v)+.012f*Mathf.Sin(24f*v-9f*u);
-                float height=CargoLayout.CoverHeights[z*(nx+1)+x]+slack*slack*fold;
+                float height=CargoLayout.CoverHeights[z*(nx+1)+x];
                 int i=z*(nx+1)+x;
                 vertices[i]=new Vector3(px,height,pz);uv[i]=new Vector2(u*2,v*4);
                 if(x<nx&&z<nz)
@@ -165,7 +177,6 @@ namespace HaldorWagonMod
             tarp.AddComponent<MeshFilter>().sharedMesh=mesh;
             var tarpRenderer=tarp.AddComponent<MeshRenderer>();tarpRenderer.sharedMaterial=material;
             WagonTarpTexture.Add(parent.root.gameObject,tarpRenderer);
-            WagonLashings.Build(parent,vertices,normals);
             HaldorWagonPlugin.Log.LogDebug("White canvas mesh ready: "+vertices.Length+" vertices; shader="+shader.name+"; stage="+parent.name);
         }
     }

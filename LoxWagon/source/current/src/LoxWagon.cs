@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace HaldorWagonMod
 {
-    [BepInPlugin("greypoint.loxwagon", "LoxWagon", "0.12.0")]
+    [BepInPlugin("greypoint.loxwagon", "LoxWagon", "0.12.1")]
     public sealed class HaldorWagonPlugin : BaseUnityPlugin
     {
         internal const string PrefabName = "greypoint_LoxWagon";

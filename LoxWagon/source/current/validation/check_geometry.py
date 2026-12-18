@@ -9,7 +9,9 @@ root=Path(__file__).resolve().parents[1]
 import sys
 sys.path.insert(0,str(root/'scripts'))
 from cargo_contact import shape,bed_gap,gap as vertical_gap
-data=json.loads((root/'validation/data/layout.json').read_text());H=np.load(root/'validation/data/cover.npy')
+data=json.loads((root/'validation/data/layout.json').read_text())
+from drape import surface
+H=surface(data)
 src=(root/'src/CargoLayout.cs').read_text();runtime=(root/'src/WagonCargo.cs').read_text()
 assert 'shape.localScale=scale' in runtime and 'prop.transform.localScale' not in runtime
 corners=np.array([[x,y,z] for x in [-.5,.5] for y in [-.5,.5] for z in [-.5,.5]])
@@ -52,14 +54,14 @@ for i,it in enumerate(data['items']):
  q=np.array(samples)*data['sizes'][it['kind']]@matrix.T+it['position'];clearance=np.min(roof(q)-q[:,1]);minimum_clearance=min(minimum_clearance,clearance);assert clearance>.085,(i,'cover',clearance)
 print('PASS:',len(volumes),'fixed-size cargo pieces; all oriented contact shapes disjoint and inside curved bed.')
 print('PASS: all supports present at every loading stage; vertical seating gaps <=2mm.')
-print('PASS: sampled cover clearance %.3fm; frozen cover and layout match compiled source.'%minimum_clearance)
+print('PASS: sampled cover clearance %.3fm; fitted cover and layout match compiled source.'%minimum_clearance)
 for stage in range(7):
  items=[it for it in data['items'] if it['stage']<=stage];weights=[np.prod(data['sizes'][it['kind']]) for it in items];centre=np.average([it['position'] for it in items],axis=0,weights=weights)
  print('Stage',stage+1,'pieces',len(items),'volume centre x/z',np.round(centre[[0,2]],3))
 print('LIMIT: contacts use the measured tub and a faceted barrel proxy; native barrel contours and appearance need in-game confirmation.')
 
 assert not any(it['kind'].startswith('S') for it in data['items'])
-rear=[it for it in data['items'] if it['kind']=='B0']
+rear=[it for it in data['items'] if it['kind'] in ('B0','B3')]
 assert len(rear)==2 and all(it['angles'][0]==90 and abs(it['angles'][1])<=10 and it['position'][2]>1.7 for it in rear)
 assert rear[0]['stage']==rear[1]['stage']
 print('PASS: no sacks; two large horizontal rear barrels enter together with earlier supports.')
@@ -69,15 +71,18 @@ assert abs(rear[0]["position"][2]-rear[1]["position"][2])>.25
 assert sum(i["kind"].startswith("B") for i in data["items"])>=16
 
 # Lock the original stack except for specific items reseated on the curved
-# floor or neighbouring cargo. The two big casks retain their footprints.
+# floor or neighbouring cargo. Only the three rear barrels are shortened.
 locked=json.loads((root/'validation/data/locked_0.8.1_layout.json').read_text())
-assert data['sizes']==locked['sizes']
+assert all(data['sizes'][k]==v for k,v in locked['sizes'].items())
+for small,old in [('B3','B0'),('B4','B2')]:
+ assert data['sizes'][small][::2]==locked['sizes'][old][::2]
+ assert .75*locked['sizes'][old][1]<data['sizes'][small][1]<locked['sizes'][old][1]
 assert len(data['items'])>len(locked['items'])
-shifted={5,6,9,16,21,23,27,37,41,42,44,45,49,59,61,62,63,71,74,75,77,81,85,86}
+shifted={1,14,31,5,6,9,16,21,23,27,37,41,42,44,45,49,59,61,62,63,71,74,75,77,81,85,86}
 turned={5,6,9,10,16,20,23,24,25,27,30,37,41,42,44,55,59,61,63,71,74,85,86}
 for i,old in enumerate(locked['items']):
  new=data['items'][i]
- assert old['kind']==new['kind'] and old['stage']==new['stage']
+ assert {1:'B4',14:'B4',31:'B3'}.get(i,old['kind'])==new['kind'] and old['stage']==new['stage']
  dx,dy,dz=np.subtract(new['position'],old['position'])
  if i in shifted:
   assert np.hypot(dx,dz)<(.26 if i==23 else .16),i
@@ -88,5 +93,10 @@ for i,old in enumerate(locked['items']):
   assert new['angles']==old['angles'],i
  elif new['kind']!='C3':
   assert max(abs(np.subtract(old['angles'],new['angles']))) <= (16 if i==42 else 5),i
-print('PASS: original cargo types, load stages, sizes and rear cask footprints retained.')
+print('PASS: original load stages, cask diameters and stack retained.')
+# Keep the seat clear through the torso, from the rim to above the shoulders.
+for i,v in enumerate(volumes):
+ if v[:,0].min()<.30 and v[:,0].max()>-.30 and v[:,1].min()<3.25:
+  assert v[:,2].max()<=2.91,(i,'rear seat')
+print('PASS: central 60 cm of rear seat has at least 31 cm behind the anchor.')
 

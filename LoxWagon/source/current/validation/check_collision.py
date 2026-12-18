@@ -30,8 +30,14 @@ for stage,name,vs,ts in rows:
 data=json.loads((r/'validation/data/layout.json').read_text())
 for it in data['items']:
  v=shape(it,data['sizes'])
- h=hulls[f"CargoHull{it['stage']}_{int(it['position'][2]>=.6)}"]
- assert (v@h.equations[:,:3].T+h.equations[:,3]<=3e-6).all()
+ assert any((v@h.equations[:,:3].T+h.equations[:,3]<=3e-6).all()
+            for name,h in hulls.items() if name.startswith(f"CargoHull{it['stage']}_"))
+# Test the actual convex envelope, not just the placement of the visible boxes.
+from scipy.optimize import linprog
+for name,h in hulls.items():
+ hit=linprog([0,0,0],h.equations[:,:3],-h.equations[:,3],
+             bounds=[(-.30,.30),(1.89,3.25),(2.91,3.55)])
+ assert hit.status==2,(name,'rear passenger clearance',hit.x)
 # Recovery applies one root rigid transform to all rest-frame body poses.
 # Joint anchor pairs that coincide before the operation must coincide afterward.
 anchors=np.array([[0,1.25,-2],[0,1.25,-1.45],[-1.44284,1,-2],[1.44284,1,-2],[-1.44284,1,2],[1.44284,1,2]])

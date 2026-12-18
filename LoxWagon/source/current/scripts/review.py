@@ -3,7 +3,7 @@ import json,zlib,base64,re
 from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
-from carving import unit,load_ropes,cargo_shapes
+from carving import unit,load_ropes,cargo_shapes,covered_ropes
 from nomad_finish import finish,points,cord
 from cabin import grid,board,part
 root=Path(__file__).resolve().parents[1]
@@ -79,15 +79,12 @@ for i in range(3,6):
 s=(root/'src/CargoLayout.cs').read_text().split('CoverHeights={')[1].split('}')[0]
 y=np.array(re.findall(r'([\d.]+)f',s),float).reshape(49,25)
 u,v=np.meshgrid(np.linspace(0,1,25),np.linspace(0,1,49))
-slack=np.sin(np.minimum(np.min([abs(48*v-j) for j in [3,17,32,45]],axis=0)/7,1)*np.pi/2)
-y+=slack**2*(.033+.018*np.cos(14*u+6*v)+.012*np.sin(24*v-9*u))
 xyz=np.stack([1.62-u*3.24,y,4.59*v-1.73],2)
 parts.append(grid('Load cover','cargo','loxFur',xyz,np.stack([u,v],2),cargo=True,stage=6))
 # Keep the preview's cover and ropes the same colour when the cargo count changes.
 parts[-1]['tint']='734e39'
-for i,tint in zip((3,17,32,45),('b7935e','b28f5b','af8d5a','ae8c59')):
-    z=xyz[i,0,2]
-    q=cord('Load rope',np.vstack([[1.735,3.037,z],xyz[i]+[0,.038,0],[-1.735,3.037,z]]),.027)
+for path,tint in zip(covered_ropes(y),('b7935e','b28f5b','af8d5a','ae8c59')):
+    q=cord('Load rope',path,.027)
     q.update(cargo=True,stage=6,tint=tint);parts.append(q)
 palette=dict(woodPlank='93613c',floorWood='a37449',woodLog='705037',fineWood='b58250',workbenchWood='b58658',rope='c49e65',iron='484446',leather='663921',paper='cfb889',bedFur='a49a88',cloth='cebf9e',rolledEnds='b89970',loxFur='78513c',frontLoxFur='81563c',rollLoxFur='845c3d',book0='893e27',book1='596647',book2='526069',book3='8a5635')
 out=[];spans=[]
@@ -137,6 +134,7 @@ import gzip
 html=(root/'scripts/review.html').read_text().replace('@SPANS@',json.dumps(spans)).replace('@MESH@',base64.b64encode(gzip.compress(b''.join(out),compresslevel=4)).decode())
 html=html.replace('@POOL@',base64.b64encode(b''.join(q.tobytes() for q in pixels())).decode()).replace('@NAMES@',json.dumps(names))
 html=html.replace('@COUNTS@',json.dumps([sum(q['stage']<=i for q in data['items']) for i in range(-1,7)]))
-(root/'LoxWagon-0.12.0-Repacked.html').write_text(html)
+version=json.loads((root/'manifest.json').read_text())['version_number']
+(root/f'LoxWagon-{version}-Repacked.html').write_text(html.replace('@VERSION@',version))
 
 

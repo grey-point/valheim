@@ -18,9 +18,9 @@ namespace HaldorWagonMod
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("LoxWagon.Carving"))
             using (var r = new BinaryReader(stream))
             {
-                if (r.ReadUInt32() != 0x32584f4c) throw new InvalidDataException("Carving signature");
+                if (r.ReadUInt32() != 0x33584f4c) throw new InvalidDataException("Carving signature");
 
-                var pieces = new Mesh[3];
+                var pieces = new Mesh[4];
                 for (int i = 0; i < pieces.Length; ++i)
                 {
                     int count = r.ReadInt32(), length = r.ReadInt32();
@@ -58,7 +58,7 @@ namespace HaldorWagonMod
             var finish = WagonLashings.NativeRope;
             if (finish == null || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             Load();
-            var lines = new MeshRenderer[3];
+            var lines = new MeshRenderer[models.Length];
             for (int i = 0; i < lines.Length; ++i)
             {
                 var go = ExpeditionGeometry.Render(stages[i + 3], "LoadRopes", models[i], finish);
@@ -68,30 +68,29 @@ namespace HaldorWagonMod
             {
                 var level = stages[i].gameObject.AddComponent<WagonLoadRopes>();
                 level.Lines = lines;
-                level.Covered = stages[6].gameObject;
             }
         }
     }
 
     // The game enables load levels cumulatively. Only show the uppermost
-    // rope set; the last level already has the four native fur lashings.
+    // rope set, including the fitted lines over the full hide.
     public sealed class WagonLoadRopes : MonoBehaviour
     {
         public MeshRenderer[] Lines;
-        public GameObject Covered;
         private void OnEnable() { Refresh(); }
         private void OnDisable() { Refresh(); }
 
         private void Refresh()
         {
-            if (Lines == null || Covered == null) return;
-            bool hide = Covered.activeSelf;
+            if (Lines == null) return;
+            bool hide = false;
             for (int i = Lines.Length - 1; i >= 0; --i)
             {
                 var line = Lines[i];
                 if (line == null) continue;
-                line.enabled = !hide;
-                hide |= line.transform.parent.gameObject.activeSelf;
+                bool loaded = line.transform.parent.gameObject.activeSelf;
+                line.enabled = loaded && !hide;
+                hide |= loaded;
             }
         }
     }

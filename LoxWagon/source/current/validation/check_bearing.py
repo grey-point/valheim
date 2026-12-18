@@ -10,7 +10,7 @@ from cargo_contact import shape, bed_height, gap
 
 data = json.loads((root / 'validation/data/layout.json').read_text())
 items = data['items']
-assert set(q['kind'] for q in items) == {'C0', 'C1', 'C2', 'C3', 'B0', 'B1', 'B2'}
+assert set(q['kind'] for q in items) == {'C0', 'C1', 'C2', 'C3', 'B0', 'B1', 'B2', 'B3', 'B4', 'C4'}
 bodies = [shape(q, data['sizes']) for q in items]
 
 # A single low corner can satisfy a vertical gap test while leaving a visible
@@ -41,6 +41,10 @@ assert crate['support'] == 62 and cask['angles'] == [90, 90, 0]
 dx, dy, dz = np.subtract(crate['position'], cask['position'])
 assert abs(dx) < .05 and abs(dz) < .001
 assert np.ptp(bodies[77][:, 1]) <= data['sizes'][crate['kind']][1] + .001
+
+# The crate that used to balance on the tapered head now sits on a flat box.
+assert items[121]['support'] == 89 and items[89]['kind'][0] == 'C'
+assert np.max(abs(bodies[121][:,[0,2]].mean(0) - bodies[89][:,[0,2]].mean(0))) < .04
 
 print('PASS:', len(on_curve), 'crates seated along both bed edges;',
       len(second_contact), 'double contacts; rear top crate centered over cask.')

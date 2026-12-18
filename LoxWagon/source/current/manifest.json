@@ -1,8 +1,8 @@
 {
   "name": "LoxWagon",
-  "version_number": "0.12.0",
+  "version_number": "0.12.1",
   "website_url": "",
-  "description": "Hitch a lox or another tamed mount to a Cargo Wagon or a furnished Nomad Wagon.  Supports singleplayer and multiplayer.",
+  "description": "Hitch a lox or another tamed mount to a Cargo Wagon or a furnished Nomad Wagon.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2351",
     "ValheimModding-Jotunn-2.30.2"

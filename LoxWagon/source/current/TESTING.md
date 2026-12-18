@@ -1,6 +1,12 @@
-# LoxWagon 0.12.0 checks
+# LoxWagon 0.12.1 checks
 
-Use matching versions on the server and clients.  Confirm the startup log lists one copy of LoxWagon 0.12.0.
+Use matching versions on the server and clients.  Confirm the startup log lists one copy of LoxWagon 0.12.1.
+
+## Cargo Wagon
+
+- Fill 32 slots and face the back corner.  Watch the crates in shadow with the camera still and while walking around the wagon.
+- Sit on the rear seat and check shoulder and head clearance.  Look for the two large barrels and a clear space above the nearer barrel head.
+- Unload to 30, 25, 19 and 12 occupied slots, then refill.  Check that one rope set follows the exposed cargo at each tied stage and the hide returns at 31.
 
 ## Mounts
 
@@ -12,7 +18,7 @@ Use matching versions on the server and clients.  Confirm the startup log lists 
 
 ## Recovery acceptance
 
-1. Start a clean profile with the required dependencies and 0.12.0. Confirm successful startup and both wagon recipes. Repeat with the affected server's normal mod profile when available. The later ownership-display error must be absent; report any other patch exception separately.
+1. Start a clean profile with the required dependencies and 0.12.1. Confirm successful startup and both wagon recipes. Repeat with the affected server's normal mod profile when available. The later ownership-display error must be absent; report any other patch exception separately.
 2. On a backed-up 0.11.0 world, open both wagon types, move full and partial stacks, rearrange slots, use Take All and Stack All, then close and reopen. Count items in the character and wagon before and after. Repeat after save, quit and reload.
 3. Repeat the saved-item checks on a backed-up 0.11.2 world. Check independent map data, damage, cover, banner and lantern choices. No conversion is expected, but upgrade persistence has not been exercised locally.
 4. With an unhitched wagon, have two players take turns opening storage. Only one should edit at a time. Repeat with a player who did not construct the wagon; respect native ward/privacy checks.

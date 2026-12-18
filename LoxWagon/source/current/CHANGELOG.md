@@ -1,5 +1,11 @@
 # LoxWagon changelog
 
+## 0.12.1
+
+- Repacked the back of the Cargo Wagon to leave more room for the rear passenger.  Moved a loose crate off the barrel and onto the side stack.
+- Refitted the ropes as the wagon fills.  The lox hide now drapes over the load and curls down at the ends.
+- Adjusted cargo lighting and mesh selection to reduce flickering on crates.
+
 ## 0.12.0
 
 - Both wagons now accept tamed, rideable mounts.  The harness fits the animal, and you can hitch it before equipping a saddle.
