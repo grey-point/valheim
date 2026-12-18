@@ -2,9 +2,7 @@ namespace GreyPoint.BoneSpire;
 
 internal static class LanternFit
 {
-    internal const int Links = 5;
-    internal const float Pitch = .084f;
-    internal const float Drop = (Links-1)*Pitch+.055f;
+    internal const float Drop = .399f;
     internal const float MaxRadius = .335f;
     internal const float MaxHeight = .91f;
 

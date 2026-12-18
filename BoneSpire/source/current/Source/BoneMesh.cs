@@ -97,6 +97,8 @@ public static class BoneMesh
         foreach (var part in Preparing) UnityEngine.Object.Destroy(part.Mesh);
         Preparing.Clear(); loading=null; decode=null; nextPart=0;
     }
+    internal static Mesh Hanger => Get("hanger.bsm")[0].Mesh;
+
     private static List<Part> Get(string name)
     {
         if (Cache.TryGetValue(name,out var cached)) return cached;

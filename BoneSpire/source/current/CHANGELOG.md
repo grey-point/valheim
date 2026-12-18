@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- The Greater Bone Spire now grows a single layer of skulls around its timber frame, with an open crown.
+- Lesser Bone Spires now have more varied long bones bound tightly to the pole with thicker rope.
+- Dvergr Lanterns hang from rope loops beneath the four beams and keep their original lighting.
+- Updated both Hammer thumbnails and the mod icon.
+
 ## 0.1.11
 
 - Skulls now cover more of the Greater Bone Spire from the base to the crown.  The new arrangement uses fewer triangles at all viewing distances.

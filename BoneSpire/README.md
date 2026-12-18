@@ -1,9 +1,7 @@
-# Bone Spire 0.1.11
+# Bone Spire 0.2.0
 
-[Download from Thunderstore](https://gcdn.thunderstore.io/live/repository/packages/greypoint-BoneSpire-0.1.11.zip) · [Player guide](source/current/) · [Build instructions](source/current/BUILDING.md) · [Changelog](source/current/CHANGELOG.md)
+Build Greater and Lesser Bone Spires to protect your settlement.  The Greater grows a layer of skulls and carries up to four hanging Dvergr Lanterns.  Bound bundles of long bones cover the Lesser as it fills.
 
-Build Greater and Lesser Bone Spires to protect your settlement.  Version 0.1.11 adds denser skull clusters to the Greater Spire and longer chains for its four Dvergr Lanterns.  Install the same version on the server and each client.
+[Testing package](releases/) · [Player guide](source/current/) · [Build instructions](source/current/BUILDING.md) · [Changelog](source/current/CHANGELOG.md)
 
-If your world contains the retired Lesser Trophy Spire, recover its contents and dismantle it before upgrading.
-
-[Earlier packages](archive/) · [Release checksum](releases/README.md)
+Install the same version on the server and each client.  If your world contains the retired Lesser Trophy Spire, recover its contents and dismantle it before upgrading.

@@ -17,6 +17,12 @@ foreach (bool greater in new[]{true,false})
 foreach(string path in Directory.EnumerateFiles(assets,"*.bsm"))
 {
     var model=BakedMeshData.Read(path);
+    if(Path.GetFileName(path)=="hanger.bsm") {
+        var rope=model.Single();
+        var heights=rope.Vertices.Where((_,i)=>i%6==1);
+        Check(rope.Kind==1 && rope.Material==3 && heights.Min() < -LanternFit.Drop && heights.Max()>.15f,"Rope reaches beam and lamp"); continue;
+    }
+    Check(model.All(p=>Path.GetFileName(path).StartsWith("greater")?p.Kind==3:p.Kind==1||p.Kind==2),"Correct exterior");
     var tiers=model.Select(p=>(int)p.Tier).Distinct().Order().ToArray();
     Check(tiers[0]==1 && tiers[^1]==20,Path.GetFileName(path)+" must cover the first and last growth stages");
     if(Path.GetFileName(path).StartsWith("greater"))
@@ -59,5 +65,5 @@ foreach(string path in Directory.EnumerateFiles(assets,"*.bsm"))
 }
 Check(LanternFit.Axis(.39f,.39f,.73f)==2 && LanternFit.Axis(.38f,.71f,.38f)==1 && LanternFit.Axis(.78f,.46f,.46f)==0,"Orient stock and alternate meshes");
 Check(LanternFit.Scale(.39f,.72f,.39f)==1f && LanternFit.Scale(.68f,.92f,.68f)<.71f,"Fit with clearance");
-Check(LanternFit.Drop>.38f && LanternFit.Drop+.91f<1.37f,"Chain length and clearance");
+Check(LanternFit.Drop>.38f && LanternFit.Drop+.91f<1.37f,"Rope length and clearance");
 Console.WriteLine($"PASS {checks} fragment thresholds and baked-model checks.");

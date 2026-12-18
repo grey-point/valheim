@@ -2,7 +2,8 @@
  <PropertyGroup><DefineConstants>$(DefineConstants);RECOVERY</DefineConstants><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
  <ItemGroup>
   <Compile Include="RecoveryTests.cs"/><Compile Include="FeatureDoubles.cs"/><Compile Include="HarmonyStubs.cs"/>
-  <Compile Include="RecoveryDoubles.cs"/><Compile Include="../Source/StorageRules.cs"/><Compile Include="../Source/SpireDestructionPatch.cs"/><Compile Include="$(NativeRecoverySource)" Condition="'$(NativeRecoverySource)' != ''"/>
+  <Compile Include="RecoveryDoubles.cs"/><Compile Include="../Source/StorageRules.cs"/><Compile Include="../Source/SpireDestructionPatch.cs"/><Compile Include="RecoverySimulation.cs" Condition="'$(NativeRecoverySource)' == ''"/>
+  <Compile Include="$(NativeRecoverySource)" Condition="'$(NativeRecoverySource)' != ''"/>
   <Compile Include="../Source/SpireRules.cs"/><Compile Include="../Source/SpireMounts.cs"/><Compile Include="../Source/MountedItem.cs"/><Compile Include="../Source/SpireAtmosphere.cs"/>
  </ItemGroup>
 </Project>

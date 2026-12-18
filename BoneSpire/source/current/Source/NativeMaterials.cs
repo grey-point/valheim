@@ -9,7 +9,7 @@ namespace GreyPoint.BoneSpire
     {
         private static readonly Color[] Tints = {
             new Color(.75f,.70f,.62f), new Color(.95f,.90f,.80f), new Color(1f,.98f,.88f),
-            new Color(.48f,.37f,.23f), new Color(.90f,.86f,.76f), new Color(1f,1f,.95f),
+            new Color(.52f,.36f,.196f), new Color(.90f,.86f,.76f), new Color(1f,1f,.95f),
             new Color(.70f,.66f,.56f), new Color(.16f,.14f,.11f), new Color(.72f,.72f,.65f)
         };
         internal static Material[] Build()

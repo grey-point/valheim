@@ -1,6 +1,6 @@
 # Bone Spire
 
-Raise Core Wood monuments that fill with bones as you deposit Bone Fragments. Each deposit extends the Greater Spire’s protection against hostile spawns. Withdrawing fragments reverses the growth.
+Raise a Greater Bone Spire to protect your settlement from hostile spawns.  Deposit Bone Fragments to cover its frame with skulls and extend its reach.  Nearby Lesser Bone Spires add to that protection as bundles of long bones fill their shafts.  Withdrawing fragments reverses the growth.
 
 | Structure | Build cost | Inventory | Default protection |
 | --- | --- | --- | --- |

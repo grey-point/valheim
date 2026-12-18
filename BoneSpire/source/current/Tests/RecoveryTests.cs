@@ -40,4 +40,4 @@ foreach (bool dismantle in new[] {true,false})
     Check(after.GetAllItems().Count==0,"Reload resurrected items");
     Destroy();Check(ItemDrop.drops.Count==count,"Repeated callback duplicated loot");scenes++;
 }
-Console.WriteLine($"PASS {checks} destruction and recovery checks in {scenes} native method scenarios with simulated inventories and peers.");
+Console.WriteLine($"PASS {checks} destruction and recovery checks in {scenes} callback scenarios with simulated inventories and peers.");

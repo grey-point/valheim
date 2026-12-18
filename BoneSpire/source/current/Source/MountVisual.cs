@@ -7,8 +7,6 @@ namespace GreyPoint.BoneSpire;
 
 internal static class MountVisual
 {
-    private static Mesh chain;
-    private static Material iron;
     private static bool lightWarning;
 
     private static GameObject Group(Transform parent,string name)
@@ -64,7 +62,7 @@ internal static class MountVisual
         model.transform.localScale*=LanternFit.Scale(size.x,size.y,size.z);
         bounds=BoundsIn(model,group.transform);
         model.transform.localPosition -= new Vector3(bounds.center.x,bounds.max.y+LanternFit.Drop,bounds.center.z);
-        MakeChain(group.transform);
+        MakeRope(group.transform);
         LightMaterials(model,prop,fixture);
         var point = PointLight(model);
         if (point == null)
@@ -171,48 +169,13 @@ internal static class MountVisual
         }
         return result;
     }
-    private static void MakeChain(Transform parent)
+    private static void MakeRope(Transform parent)
     {
-        if (iron == null)
-        {
-            var source = PrefabManager.Instance.GetPrefab("Chain");
-            if (source != null)
-                foreach (var r in source.GetComponentsInChildren<MeshRenderer>(true))
-                    if (r.sharedMaterial != null) { iron = r.sharedMaterial; break; }
-        }
-        if (chain == null)
-        {
-            const int steps=16, sides=6;
-            var vertices=new List<Vector3>(); var triangles=new List<int>();
-            for (int link=0;link<LanternFit.Links;link++)
-            {
-                int start=vertices.Count;
-                var turn=Quaternion.Euler(0f,90f*link,0f);
-                for (int i=0;i<steps;i++)
-                {
-                    float a=i*2*Mathf.PI/steps;
-                    var center=new Vector3(.042f*Mathf.Cos(a),.059f*Mathf.Sin(a),0f);
-                    var side=new Vector3(Mathf.Cos(a)/.042f,Mathf.Sin(a)/.059f,0f).normalized;
-                    for (int j=0;j<sides;j++)
-                    {
-                        float b=j*2*Mathf.PI/sides;
-                        vertices.Add(turn*(center+.012f*(side*Mathf.Cos(b)+Vector3.forward*Mathf.Sin(b)))-Vector3.up*(link*LanternFit.Pitch+.012f));
-                        int p=start+i*sides+j, q=start+((i+1)%steps)*sides+j;
-                        int p1=start+i*sides+(j+1)%sides, q1=start+((i+1)%steps)*sides+(j+1)%sides;
-                        triangles.AddRange(new[]{p,q,q1,p,q1,p1});
-                    }
-                }
-            }
-            chain=new Mesh{name="Hanging chain"};
-            chain.SetVertices(vertices); chain.SetTriangles(triangles,0); chain.RecalculateNormals(); chain.RecalculateBounds();
-        }
-        var hanger=new GameObject("Chain"); hanger.transform.SetParent(parent,false);
-        hanger.AddComponent<MeshFilter>().sharedMesh=chain;
-        hanger.AddComponent<MeshRenderer>().sharedMaterial=iron!=null ? iron : BoneSpirePlugin.Palette[3];
+        var hanger = new GameObject("Lantern rope");
+        hanger.transform.SetParent(parent, false);
+        hanger.AddComponent<MeshFilter>().sharedMesh = BoneMesh.Hanger;
+        hanger.AddComponent<MeshRenderer>().sharedMaterial = BoneSpirePlugin.Palette[3];
     }
-    internal static void Dispose()
-    {
-        if (chain!=null) Object.Destroy(chain);
-        chain=null; iron=null; lightWarning=false;
-    }
+
+    internal static void Dispose() => lightWarning = false;
 }
